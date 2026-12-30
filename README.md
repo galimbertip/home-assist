@@ -59,20 +59,22 @@ npm run lan:famiglia   # in un altro terminale
 Usi questa modalità solo su una rete di casa fidata e con immagini di prova.
 
 ## Versione di prova online
-Solo per persone invitate e con dati di prova: niente anziani o visitatori reali. Database e funzione stanno su Supabase a Francoforte, le pagine su Cloudflare, dietro Cloudflare Access.
+Solo per persone invitate e con dati di prova: niente anziani o visitatori reali. Database e funzione stanno su Supabase in Irlanda, le pagine su Cloudflare, dietro Cloudflare Access.
 
-1. Il progetto Supabase deve chiamarsi `talia-prova…` ed essere in `eu-central-1`. Con un token in `SUPABASE_ACCESS_TOKEN`:
+1. Il progetto Supabase deve essere in `eu-west-1` e vuoto, o già configurato da questo script. Con un token in `SUPABASE_ACCESS_TOKEN`:
    ```bash
    node scripts/online.mjs <ref-del-progetto>
    npm run build:online
    ```
+   Se indica impostazioni da cambiare in **Authentication**, le sistemi dal pannello Supabase e lo rilanci.
+
    Lo script si può rilanciare: applica solo le migrazioni mancanti e non cambia la chiave delle foto.
 2. **Attivi Cloudflare Access prima di pubblicare**, poi carichi `apps/anziano/dist` e `apps/famiglia/dist` come due Worker di soli file.
-3. Le registrazioni sono chiuse: crea una casa solo un account inserito in `private.approved_accounts`.
+3. Crei gli account da **Authentication > Users**. Le registrazioni sono chiuse: crea una casa solo un account inserito in `private.approved_accounts`.
 
 Per cancellare tutto, foto e account compresi:
 ```bash
-node scripts/online.mjs <ref-del-progetto> --cancella
+node scripts/online.mjs <ref-del-progetto> --cancella=<nome-del-progetto>
 ```
 Poi elimini i due Worker e la regola di accesso dal pannello Cloudflare.
 

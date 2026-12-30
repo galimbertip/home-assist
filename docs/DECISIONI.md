@@ -48,10 +48,10 @@ Prese durante lo sviluppo, da rivedere:
 - Senza consenso all'invio, "Voglio sentire..." resta un invito a telefonare e lo dichiara.
 
 ## Versione di prova online
-Confermate: Supabase Free a Francoforte, Cloudflare per le pagine, 2-3 persone invitate, solo dati di prova.
+Confermate: Supabase Free in Irlanda (UE; il piano indicava Francoforte), Cloudflare per le pagine, 2-3 persone invitate, solo dati di prova.
 
 - **Cloudflare Access protegge le pagine, non il database**, che è raggiungibile da Internet. Per questo le registrazioni sono chiuse nel database: crea una casa solo un account approvato.
-- La funzione delle foto rifiuta ogni regione diversa da Francoforte.
+- La funzione delle foto rifiuta ogni regione diversa da quella scelta.
 - Le notifiche passano da Google, Apple o Mozilla, vuote. Cloudflare vede le email dei tester.
 - Il piano Free si ferma dopo una settimana senza uso e non ha backup.
 

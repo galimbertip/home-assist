@@ -7,8 +7,8 @@ export interface Env {
   vapidPublic: string; vapidPrivate: string; vapidSubject: string
 }
 
-/** Le foto si trattano solo a Francoforte. */
-const REGION = 'eu-central-1'
+/** Le foto si trattano solo in questa regione UE (Irlanda). */
+const REGION = 'eu-west-1'
 const MAX_BYTES = 1_000_000
 const CORS = {
   'Access-Control-Allow-Origin': '*',

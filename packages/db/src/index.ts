@@ -72,7 +72,7 @@ export async function photoFunction(db: SupabaseClient, url: string, key: string
   const res = await fetch(`${backendUrl(url)}/functions/v1/door-photo?${new URLSearchParams(query)}`, {
     method: photo ? 'POST' : 'GET',
     // La funzione rifiuta comunque ogni regione diversa da questa.
-    headers: { 'x-region': 'eu-central-1', apikey: key, Authorization: `Bearer ${data.session?.access_token ?? ''}`, ...(photo && { 'Content-Type': 'image/jpeg' }) },
+    headers: { 'x-region': 'eu-west-1', apikey: key, Authorization: `Bearer ${data.session?.access_token ?? ''}`, ...(photo && { 'Content-Type': 'image/jpeg' }) },
     body: photo,
     signal: AbortSignal.timeout(15_000),
   })
