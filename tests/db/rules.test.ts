@@ -215,3 +215,14 @@ describe('inviti', () => {
     await expect(rpc(anon, 'create_household', { p_name: 'x', p_elder_name: 'x', p_display_name: 'x' })).rejects.toThrow('not_allowed')
   })
 })
+
+describe('registrazioni', () => {
+  it('se chiuse, crea una casa solo un account approvato', async () => {
+    const id = await uid((await account()).db)
+    const attempt = (approve: string) => sql(`begin; update private.registration set open = false; ${approve}
+      select set_config('request.jwt.claims', '{"sub":"${id}","role":"authenticated"}', true); set local role authenticated;
+      select public.create_household('Casa', 'Giuseppe', 'Giulia'); rollback;`)
+    expect(() => attempt('')).toThrow('registration_closed')
+    expect(attempt(`insert into private.approved_accounts values ('${id}');`)).toMatch(/[0-9a-f-]{36}/)
+  })
+})

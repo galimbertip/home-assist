@@ -3,13 +3,16 @@
 export interface Env {
   url: string; anonKey: string; serviceKey: string
   photoKey: string // 32 byte in base64
+  region?: string // dove sta girando; assente in locale
   vapidPublic: string; vapidPrivate: string; vapidSubject: string
 }
 
+/** Le foto si trattano solo a Francoforte. */
+const REGION = 'eu-central-1'
 const MAX_BYTES = 1_000_000
 const CORS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
+  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info, x-region',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
 }
 const utf8 = new TextEncoder()
@@ -90,6 +93,7 @@ export function makeHandler(env: Env, send: typeof fetch = fetch) {
   return async (req: Request): Promise<Response> => {
     const json = (body: object, status = 200) => Response.json(body, { status, headers: { ...CORS, 'Cache-Control': 'no-store' } })
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS })
+    if (env.region && env.region !== REGION) return json({ error: 'wrong_region' }, 503)
     const auth = req.headers.get('Authorization')
     if (!auth) return json({ error: 'not_allowed' }, 401)
     const params = new URL(req.url).searchParams

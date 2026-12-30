@@ -132,6 +132,13 @@ describe('cifratura ed eliminazione', () => {
     sql('select private.expire_photos()')
     expect(stored()).toBe('0')
   })
+  it('fuori da Francoforte la funzione rifiuta la foto', async () => {
+    const at = (region: string) => makeHandler({ ...env, region })
+    const req = async () => new Request(`http://f/door-photo?event=${event}`, { method: 'POST', headers: { Authorization: await token(elder) }, body: JPEG })
+    expect((await at('us-east-1')(await req())).status).toBe(503)
+    expect(stored()).toBe('0')
+    expect((await at('eu-central-1')(await req())).status).toBe(200)
+  })
   it('file non validi, troppo grandi o eventi altrui sono rifiutati', async () => {
     expect((await post(elder, new TextEncoder().encode('<svg/>'))).status).toBe(400)
     const big = new Uint8Array(1_000_001)

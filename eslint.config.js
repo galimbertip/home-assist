@@ -5,7 +5,7 @@ import tseslint from 'typescript-eslint'
 export default tseslint.config(
   { ignores: ['**/dist/', 'test-results/', 'playwright-report/', 'apps/*/public/sw.js'] },
   js.configs.recommended,
-  { files: ['scripts/**'], languageOptions: { globals: { console: 'readonly', Buffer: 'readonly', process: 'readonly', URL: 'readonly' } } },
+  { files: ['scripts/**'], languageOptions: { globals: { console: 'readonly', Buffer: 'readonly', process: 'readonly', URL: 'readonly', fetch: 'readonly' } } },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [tseslint.configs.recommended, reactHooks.configs.flat.recommended],

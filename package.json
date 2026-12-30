@@ -17,11 +17,12 @@
     "lan:anziano": "npm run dev -w apps/anziano -- --mode lan",
     "lan:famiglia": "npm run dev -w apps/famiglia -- --mode lan",
     "build": "npm run build --workspaces --if-present",
+    "build:online": "npm run build -w apps/anziano -- --mode online && npm run build -w apps/famiglia -- --mode online",
     "typecheck": "tsc --noEmit",
     "test:db": "vitest run",
     "test:e2e": "playwright test",
     "lint": "eslint . --max-warnings 0",
-    "db:migrate": "supabase migration up --workdir packages/db"
+    "db:migrate": "supabase migration up --workdir packages/db && supabase db query --workdir packages/db -f supabase/seed.sql"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

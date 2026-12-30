@@ -56,9 +56,9 @@ function SignIn({ done }: { done: () => Promise<void> }) {
         {error && <p className="error" role="alert">{error}</p>}
         <button className="primary">{mode === 'in' ? 'Entra' : 'Registrati'}</button>
       </form>
-      <button className="link" onClick={() => { setMode(mode === 'in' ? 'up' : 'in'); setError('') }}>
+      {!import.meta.env.VITE_TRIAL && <button className="link" onClick={() => { setMode(mode === 'in' ? 'up' : 'in'); setError('') }}>
         {mode === 'in' ? 'Non ha un account? Lo crei' : 'Ha già un account? Entri'}
-      </button>
+      </button>}
     </main>
   )
 }
