@@ -45,7 +45,7 @@ export function Privacy({ home, go, back }: { home: HomeState; go: (v: View) => 
       {confirm ? (
         <section className="card rose stack">
           <h2>Cancellare tutto?</h2>
-          <p>Si cancellano casa, consensi, camere, eventi, foto, promemoria e avvisi sulle telefonate, anche per la famiglia. Non si può annullare.</p>
+          <p>Si cancellano casa, consensi, camere, eventi, foto, promemoria, chiamate e avvisi sulle telefonate, anche per la famiglia. Non si può annullare.</p>
           <Big tone="sos" onClick={() => void deleteAll()}>Sì, cancella tutto</Big>
           <Big tone="plain" onClick={() => setConfirm(false)}>No, lascia tutto</Big>
         </section>
@@ -60,11 +60,12 @@ const ERROR: Record<string, string> = {
   consent_missing: 'Serve prima il suo consenso.',
 }
 
-export function CameraSettings({ role, home, reload, back }: {
-  role: CameraRole; home: HomeState; reload: () => Promise<void>; back: () => void
+export function CameraSettings({ role, home, reload, back, camera: covers }: {
+  role: CameraRole; home: HomeState; reload: () => Promise<void>; back: () => void; camera: (on: boolean) => void
 }) {
   const [found, setFound] = useState<MediaDeviceInfo[]>()
   const [cameraOn, setCameraOn] = useState(false)
+  useEffect(() => { covers(cameraOn); return () => covers(false) }, [covers, cameraOn])
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const consent = home.consents[role]

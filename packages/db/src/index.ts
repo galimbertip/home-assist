@@ -82,11 +82,11 @@ export const timeText = (iso: string) =>
 export const backendUrl = (url: string) => new URL(url, location.origin).href.replace(/\/$/, '')
 export const connect = (url: string, key: string) => createClient(backendUrl(url), key)
 
-/** Chiama la funzione server: foto della porta (`event`, `request`) o notifica di un avviso (`alert`). */
+/** Chiama la funzione server: foto della porta (`event`, `request`) notifica di un avviso (`alert`) o avvio di una chiamata (`call`). */
 export async function photoFunction(db: SupabaseClient, url: string, key: string, query: Record<string, string>, photo?: Blob) {
   const { data } = await db.auth.getSession()
   const res = await fetch(`${backendUrl(url)}/functions/v1/door-photo?${new URLSearchParams(query)}`, {
-    method: photo || query.alert ? 'POST' : 'GET',
+    method: photo || query.alert || query.call ? 'POST' : 'GET',
     // La funzione rifiuta comunque ogni regione diversa da questa.
     headers: { 'x-region': 'eu-west-1', apikey: key, Authorization: `Bearer ${data.session?.access_token ?? ''}`, ...(photo && { 'Content-Type': 'image/jpeg' }) },
     body: photo,

@@ -17,6 +17,7 @@ Deno.serve(makeHandler({
   url: need('SUPABASE_URL'), region: Deno.env.get('SB_REGION'),
   anonKey: apiKey('SUPABASE_ANON_KEY', 'SUPABASE_PUBLISHABLE_KEYS'),
   serviceKey: apiKey('SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SECRET_KEYS'),
+  turnId: Deno.env.get('TURN_KEY_ID'), turnToken: Deno.env.get('TURN_KEY_API_TOKEN'),
   photoKey: need('PHOTO_KEY'),
   vapidPublic: need('VAPID_PUBLIC'), vapidPrivate: need('VAPID_PRIVATE'), vapidSubject: need('VAPID_SUBJECT'),
 }))

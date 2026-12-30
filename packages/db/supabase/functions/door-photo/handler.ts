@@ -1,9 +1,10 @@
-// Cifra e consegna le foto della porta e manda le notifiche, anche per le telefonate sospette. Nessuna dipendenza: solo API web standard.
+// Cifra e consegna le foto della porta e manda le notifiche, anche per telefonate sospette e chiamate. Nessuna dipendenza: solo API web standard.
 // Chi può fare cosa lo decide il database, con l'identità di chi chiama.
 export interface Env {
   url: string; anonKey: string; serviceKey: string
   photoKey: string // 32 byte in base64
   region?: string // dove sta girando; assente in locale
+  turnId?: string; turnToken?: string // server di passaggio per le chiamate; assente in locale
   vapidPublic: string; vapidPrivate: string; vapidSubject: string
 }
 
@@ -90,6 +91,20 @@ export function makeHandler(env: Env, send: typeof fetch = fetch) {
     return results.some((r) => r.status === 'fulfilled' && r.value)
   }
 
+  /** Credenziali brevi per il server di passaggio, che inoltra dati cifrati senza poterli leggere. */
+  async function iceServers(): Promise<object[]> {
+    if (!env.turnId || !env.turnToken) return []
+    try {
+      const res = await send(`https://rtc.live.cloudflare.com/v1/turn/keys/${env.turnId}/credentials/generate-ice-servers`, {
+        method: 'POST', headers: { Authorization: `Bearer ${env.turnToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ttl: 2400 }), signal: AbortSignal.timeout(4000), // 40 minuti: una chiamata ne dura 30
+      })
+      if (res.ok) return (await res.json()).iceServers
+      console.error('turn', res.status)
+    } catch { console.error('turn', 'non raggiungibile') }
+    return []
+  }
+
   return async (req: Request): Promise<Response> => {
     const json = (body: object, status = 200) => Response.json(body, { status, headers: { ...CORS, 'Cache-Control': 'no-store' } })
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS })
@@ -102,6 +117,13 @@ export function makeHandler(env: Env, send: typeof fetch = fetch) {
       if (req.method === 'POST' && alert) {
         await rpc('claim_call_alert_push', { p_id: alert }, auth)
         return json({ notified: await notify(await rpc<string[]>('call_alert_endpoints', { p_id: alert })) })
+      }
+      const call = params.get('call')
+      if (req.method === 'POST' && call) {
+        const push = await rpc<boolean>('claim_call_push', { p_id: call }, auth)
+        const [notified, ice] = await Promise.all([
+          push ? rpc<string[]>('call_endpoints', { p_id: call }).then(notify) : undefined, iceServers()])
+        return json({ notified, iceServers: ice })
       }
       if (req.method === 'POST') {
         if (Number(req.headers.get('Content-Length') ?? 0) > MAX_BYTES) return json({ error: 'invalid_photo' }, 413)

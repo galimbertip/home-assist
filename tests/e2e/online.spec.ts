@@ -47,6 +47,7 @@ function problems(page: Page) {
 }
 
 test('versione online: avviso, registrazione nascosta e regole del browser rispettate', async ({ page, browser }) => {
+  test.setTimeout(60_000)
   const home = await newHome()
   const family = await (await browser.newContext({ locale: 'it-IT' })).newPage()
   const bad = [problems(page), problems(family)]
@@ -66,6 +67,7 @@ test('versione online: avviso, registrazione nascosta e regole del browser rispe
   await button(page, /^Camera porta/).click()
   await button(page, 'Sì, acconsento').click()
   await button(page, 'Cerca le camere').click()
+  await page.getByLabel('Quale camera?').selectOption({ index: 1 }) // l'altra resta libera per la chiamata
   await button(page, 'Collega').click()
   await button(page, 'Sì, a Giulia').click()
   await button(page, 'Torna indietro').click()
@@ -77,5 +79,16 @@ test('versione online: avviso, registrazione nascosta e regole del browser rispe
   await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(100)
   await button(family, 'Non aprire').click()
   await expect(page.getByRole('heading', { name: 'Giulia dice di non aprire.' })).toBeVisible({ timeout: 8000 })
+  await button(page, 'Torna indietro').click()
+
+  await button(page, /Chiama famiglia/).click()
+  await button(page, 'Sì, acconsento').click()
+  await page.getByLabel('Giulia').click()
+  await button(page, 'Va bene così').click()
+  await button(page, 'Chiama Giulia').click()
+  await button(family, 'Rispondi').click({ timeout: 8000 })
+  await button(page, /Mostrami/).click({ timeout: 12_000 })
+  await expect.poll(() => family.getByLabel('Video di Giuseppe').evaluate((v: HTMLVideoElement) => v.videoWidth), { timeout: 10_000 }).toBeGreaterThan(0)
+  await button(page, 'Chiudi la chiamata').click()
   expect(bad).toEqual([[], []])
 })

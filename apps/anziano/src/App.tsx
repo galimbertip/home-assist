@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { type CameraRole, type DueReminder, type HomeState, type ReminderBoard, call, loadHome, timeText } from '@home-assist/db'
 import logo from '@home-assist/ui/logo.svg'
+import { CallFamily, CallScreen, callCamera, useCallBoard } from './Calling.tsx'
 import { Door } from './Door.tsx'
 import { Interior } from './Interior.tsx'
 import { CameraSettings, Privacy } from './Privacy.tsx'
 import { ReminderPrompt, Reminders } from './Reminders.tsx'
 import { Scam } from './Scam.tsx'
-import { db, soundReady, speak } from './lib.ts'
+import { calls, db, soundReady, speak } from './lib.ts'
 import { Big, Page, useSpoken } from './parts.tsx'
 import { useIdle, useReminders, useWakeLock } from './useReminders.ts'
 
@@ -34,7 +35,15 @@ export function App() {
 
   const isElder = home?.me.role === 'elder'
   const reminders = useReminders(isElder)
-  useWakeLock(isElder && !!reminders.board?.consent)
+  const callView = useSyncExternalStore(calls.subscribe, calls.get)
+  const [otherCamera, setOtherCamera] = useState(false)
+  const inCall = callView.phase !== 'idle' && !otherCamera
+  const callBoard = useCallBoard(isElder && !inCall)
+  useWakeLock(isElder && (inCall || !!reminders.board?.consent || !!callBoard.board?.consent))
+  useEffect(() => { if (isElder) return calls.watch() }, [isElder])
+  const cameras = home?.cameras
+  useEffect(() => { calls.camera = () => callCamera(cameras ?? []) }, [cameras])
+  useEffect(() => { if (inCall) window.scrollTo(0, 0) }, [inCall])
   const goHome = useCallback(() => { setView('home'); void reload() }, [reload])
   // Una schermata dimenticata aperta non deve nascondere i promemoria.
   // La porta ha un conto proprio, perché può attendere la risposta di un familiare.
@@ -44,26 +53,36 @@ export function App() {
 
   // Senza rete la porta resta raggiungibile solo come consiglio prudente.
   // Le domande sulle telefonate funzionano anche senza rete.
-  if (view === 'scam' && (home || failed)) return <Scam home={home ?? undefined} reload={reload} back={goHome} />
+  if (view === 'scam' && failed && !home) return <Scam reload={reload} back={goHome} />
   if (failed && !home) return <Offline retry={reload} scam={() => setView('scam')} />
   if (home === undefined) return <Page title="Un momento…" />
   if (home === null || home.me.role !== 'elder') return <Join done={reload} wrongRole={!!home} />
 
-  const back = goHome
-  if (view === 'door') return <Door home={home} go={setView} back={back} />
-  if (view === 'interior') return <Interior home={home} go={setView} back={back} />
-  if (view === 'sos') return <Demo title="SOS" text="Per chiedere aiuto adesso, chiami il 112 dal telefono." back={back} />
-  if (view === 'call') return <Demo title="Chiama famiglia" text="Per parlare con la famiglia, usi il telefono." back={back} />
-  if (view === 'reminders') return <Reminders home={home} board={reminders.board} refresh={reminders.refresh} back={back} />
-  if (view === 'privacy') return <Privacy home={home} go={setView} back={back} />
-  if (view.startsWith('settings:'))
-    return <CameraSettings key={view} role={view.slice(9) as CameraRole} home={home} reload={reload} back={() => setView('privacy')} />
-  if (current)
-    return <ReminderPrompt key={current.id} item={current} hold={setAnswering}
-      open={reminders.due.some((d) => d.id === current.id)} refresh={reminders.refresh}
-      go={(v) => { setAnswering(undefined); setView(v) }}
-      done={() => { setAnswering(undefined); reminders.dismiss(current.id) }} />
-  return <Home home={home} go={setView} board={reminders.board} offline={reminders.offline} />
+  // La schermata sotto resta com'era: chi stava guardando la porta la ritrova a fine chiamata.
+  return <>
+    {inCall && <CallScreen view={callView} />}
+    <div hidden={inCall}>{screen(home)}</div>
+  </>
+
+  function screen(home: HomeState) {
+    const back = goHome
+    if (view === 'door') return <Door home={home} go={setView} back={back} camera={setOtherCamera} />
+    if (view === 'scam') return <Scam home={home} reload={reload} back={back} />
+    if (view === 'interior') return <Interior home={home} go={setView} back={back} />
+    if (view === 'sos') return <Demo title="SOS" text="Per chiedere aiuto adesso, chiami il 112 dal telefono." back={back} />
+    if (view === 'call') return <CallFamily state={callBoard} back={back} />
+    if (view === 'reminders') return <Reminders home={home} board={reminders.board} refresh={reminders.refresh} back={back} />
+    if (view === 'privacy') return <Privacy home={home} go={setView} back={back} />
+    if (view.startsWith('settings:'))
+      return <CameraSettings key={view} role={view.slice(9) as CameraRole} home={home} reload={reload} camera={setOtherCamera}
+        back={() => setView('privacy')} />
+    if (current && !inCall)
+      return <ReminderPrompt key={current.id} item={current} hold={setAnswering}
+        open={reminders.due.some((d) => d.id === current.id)} refresh={reminders.refresh}
+        go={(v) => { setAnswering(undefined); setView(v) }}
+        done={() => { setAnswering(undefined); reminders.dismiss(current.id) }} />
+    return <Home home={home} go={setView} board={reminders.board} offline={reminders.offline} />
+  }
 }
 
 function Home({ home, go, board, offline }: {
@@ -93,7 +112,7 @@ function Home({ home, go, board, offline }: {
       <div className="actions">
         <Big tone="blue" onClick={() => go('door')} hint="Scatta una foto e si spegne">Chi è alla porta?</Big>
         <Big tone="amber" onClick={() => go('scam')} hint="Telefonate e messaggi strani">È una truffa?</Big>
-        <Big tone="mint" onClick={() => go('call')} hint="Funzione di prova">Chiama famiglia</Big>
+        <Big tone="mint" onClick={() => go('call')} hint="Voce e, se vuole, video">Chiama famiglia</Big>
         <Big tone="sos" onClick={() => go('sos')} hint="Funzione di prova: non avvisa nessuno">SOS</Big>
       </div>
       <div className="quiet">

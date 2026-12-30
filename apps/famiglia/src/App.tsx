@@ -3,9 +3,11 @@ import {
   CAMERA_LABEL, type CameraRole, type HomeEvent, type HomeState, type MemberRole, OUTCOME_LABEL,
   PRIVATE_ROOMS, ROOM_LABEL, call, connect, loadHome, photoFunction,
 } from '@home-assist/db'
+import { Calls } from '@home-assist/db/calls'
 import { disablePush } from './push.ts'
 import logo from '@home-assist/ui/logo.svg'
 import { CallAlerts } from './CallAlerts.tsx'
+import { Calling } from './Calling.tsx'
 import { Notifications } from './Notifications.tsx'
 import { PhotoRequests } from './PhotoRequests.tsx'
 import { Reminders } from './Reminders.tsx'
@@ -13,6 +15,7 @@ import { Reminders } from './Reminders.tsx'
 const URL_ = import.meta.env.VITE_SUPABASE_URL
 const KEY = import.meta.env.VITE_SUPABASE_KEY
 const db = connect(URL_, KEY)
+const calls = new Calls(db, async (id) => (await photoFunction(db, URL_, KEY, { call: id })).json())
 const Logo = () => <img className="logo" src={logo} alt="Talia" width={864} height={392} />
 const field = (e: FormEvent<HTMLFormElement>) => {
   e.preventDefault()
@@ -132,6 +135,7 @@ function Dashboard({ home, reload }: { home: HomeState; reload: () => Promise<vo
       {error && <p className="error" role="alert">{error}</p>}
       {isFamily && <PhotoRequests db={db} elder={home.household.elder_name}
         load={(id) => photoFunction(db, URL_, KEY, { request: id }).then((r) => r.blob())} />}
+      {isFamily && <Calling db={db} calls={calls} elder={home.household.elder_name} />}
       {isFamily && <CallAlerts db={db} elder={home.household.elder_name} />}
       <Reminders db={db} elder={home.household.elder_name} canEdit={isFamily} />
       <section className="timeline">

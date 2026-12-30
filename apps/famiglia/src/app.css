@@ -37,5 +37,15 @@ button { min-height: 44px; padding: 8px 18px; border: 1px solid var(--muted); bo
 .reminders form { border-top: 1px solid var(--line); padding-top: 16px; max-width: 520px; }
 .reminders input[type='time'] { width: 9em; }
 select { min-height: 46px; padding: 8px 12px; border: 1px solid var(--muted); border-radius: 8px; background: #fff; }
+.calling li { border-top: 1px solid var(--line); padding-top: 12px; }
+dialog.call { width: min(680px, 94vw); margin: auto; border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+dialog.call[open] { display: grid; gap: 16px; }
+dialog.call::backdrop { background: #17233acc; }
+.call video { width: 100%; max-height: 50dvh; object-fit: contain; border-radius: 8px; background: var(--navy); }
+.call .videos { position: relative; }
+.call .small { width: 150px; border: 2px solid #fff; }
+.call video + .small { position: absolute; right: 10px; bottom: 10px; }
+.call button { min-height: 52px; }
+.stop { background: var(--red); border-color: var(--red); color: #fff; font-weight: 600; }
 .error { color: var(--red); font-weight: 600; }
 @media (min-width: 860px) { .dash { grid-template-columns: 1.4fr 1fr; } .dash > header, .dash > .error { grid-column: 1 / -1; } .reminders, .photos, .calls { grid-column: 1 / -1; } .timeline { grid-row: span 3; } }

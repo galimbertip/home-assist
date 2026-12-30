@@ -24,7 +24,7 @@ const NEEDS_SETUP: Record<string, string> = {
 }
 const PRUDENT = 'Per ora non apra. Senta prima una persona di fiducia.'
 
-export function Door({ home, go, back }: { home: HomeState; go: (v: View) => void; back: () => void }) {
+export function Door({ home, go, back, camera }: { home: HomeState; go: (v: View) => void; back: () => void; camera: (on: boolean) => void }) {
   const [step, setStep] = useState<Step>({ name: 'checking' })
   const started = useRef(false)
   const [recipient, setRecipient] = useState<string | null>(null)
@@ -56,6 +56,10 @@ export function Door({ home, go, back }: { home: HomeState; go: (v: View) => voi
     started.current = true
     void start()
   }, [start])
+
+  // Finché la camera porta è accesa niente deve coprire l'indicatore, nemmeno una chiamata.
+  const on = step.name === 'camera'
+  useEffect(() => { camera(on); return () => camera(false) }, [camera, on])
 
   // La foto non resta sullo schermo all'infinito.
   useEffect(() => {

@@ -1,6 +1,11 @@
+import { Calls } from '@home-assist/db/calls'
 import { type CallReplies, call, connect, photoFunction } from '@home-assist/db'
 
+export { chime, soundReady } from '@home-assist/db/chime'
+
 export const db = connect(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_KEY)
+export const calls = new Calls(db, async (id) =>
+  (await photoFunction(db, import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_KEY, { call: id })).json())
 
 export async function sendPhoto(event: string, photo: Blob): Promise<{ id: string; notified: boolean }> {
   const res = await photoFunction(db, import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_KEY, { event }, photo)
@@ -33,28 +38,4 @@ export function speak(text: string) {
   u.lang = voice.lang
   u.rate = 0.9
   synth.speak(u)
-}
-
-let audio: AudioContext | undefined
-/** I browser permettono suono e voce solo dopo il primo tocco. */
-export const soundReady = () => navigator.userActivation?.hasBeenActive ?? true
-
-/** Due note brevi: si sentono anche se manca una voce italiana. */
-export function chime() {
-  if (!soundReady()) return
-  try {
-    audio ??= new AudioContext()
-    void audio.resume()
-    for (const [i, hz] of [660, 880].entries()) {
-      const osc = audio.createOscillator()
-      const gain = audio.createGain()
-      const at = audio.currentTime + i * 0.35
-      osc.frequency.value = hz
-      gain.gain.setValueAtTime(0.25, at)
-      gain.gain.exponentialRampToValueAtTime(0.001, at + 0.6)
-      osc.connect(gain).connect(audio.destination)
-      osc.start(at)
-      osc.stop(at + 0.6)
-    }
-  } catch { /* senza audio resta il testo grande */ }
 }

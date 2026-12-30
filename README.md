@@ -1,6 +1,6 @@
 # T.A.L.I.A.
 
-`home-assist` è il nome tecnico di repo, database e pacchetti. Stato: **M3**, prototipo locale. Non usare con persone o dati reali.
+`home-assist` è il nome tecnico di repo, database e pacchetti. Stato: **M4a**, prototipo locale. Non usare con persone o dati reali.
 
 - `apps/anziano`: PWA per l'anziano (porta 5173)
 - `apps/famiglia`: dashboard famiglia (porta 5174)
@@ -32,6 +32,9 @@ Oppure a mano:
 5. In **Camere e privacy > Camera porta** scelga a chi poter mandare la foto. Da lì in poi, dopo lo scatto compare **Chiedi a…**.
 
 6. **È una truffa?** guida l'anziano con quattro domande durante una telefonata sospetta. Alla famiglia arriva qualcosa solo se preme **Avvisa…**. Dalla dashboard la famiglia tiene un proprio elenco di numeri segnalati.
+7. **Chiama famiglia**: l'anziano dà il consenso, sceglie le persone e chiama. Dalla dashboard la famiglia chiama con **Chiama…**. Il video parte solo se ognuno accende la propria camera.
+
+Le chiamate vanno da un dispositivo all'altro. Fuori casa può servire il server di passaggio (TURN): si attiva con `TURN_KEY_ID` e `TURN_KEY_API_TOKEN` tra i segreti della funzione server. Senza, l'app prova solo il collegamento diretto.
 
 Per ricevere i promemoria il tablet deve restare acceso, in carica e con l'app aperta. Dopo ogni apertura tocchi lo schermo una volta: il browser permette suono e voce solo dopo un tocco.
 

@@ -4,7 +4,7 @@ import { lan } from '../../lan.ts'
 import { online } from '../../online.ts'
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), online(mode, loadEnv(mode, '../..').VITE_SUPABASE_URL, false)],
+  plugins: [react(), online(mode, loadEnv(mode, '../..').VITE_SUPABASE_URL)],
   envDir: '../..',
   ...lan(5174, mode),
 }))

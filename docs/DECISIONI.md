@@ -57,6 +57,18 @@ Prese durante lo sviluppo, da rivedere:
 - **L'elenco dei numeri è privato di ogni casa.** I numeri possono essere falsificati: l'app avvisa di non segnalare banche o enti.
 - Le domande funzionano anche senza rete, se l'app è già aperta o installata.
 
+## M4a, chiamate
+Confermate: chiamate prima dei messaggi (M4b), camera del tablet e mai quella della porta, video solo su richiesta, server di passaggio (TURN) di Cloudflare, Supabase Realtime.
+
+Prese durante lo sviluppo, da rivedere:
+- **Consenso separato, più la scelta delle persone.** Valgono in entrambe le direzioni e si azzerano con un nuovo dispositivo dell'anziano.
+- **Nel database restano solo persone, data, durata ed esito.** I dati tecnici per collegarsi passano da Realtime senza essere salvati.
+- **Anche la camera interna è esclusa dalle chiamate.** Se l'app non riconosce con certezza le camere assegnate, la chiamata resta solo audio.
+- **Durata massima 30 minuti**, squillo 45 secondi, una chiamata alla volta per casa.
+- **Uno squillo non copre mai l'indicatore della camera porta:** aspetta che si spenga.
+- **I promemoria aspettano la fine della chiamata**, ma il loro limite di tempo continua a scorrere.
+- La revoca chiude la chiamata dal lato dell'anziano: il suo dispositivo spegne microfono e camera.
+
 ## Versione di prova online
 Confermate: Supabase Free in Irlanda (UE; il piano indicava Francoforte), Cloudflare per le pagine, 2-3 persone invitate, solo dati di prova.
 
@@ -66,6 +78,9 @@ Confermate: Supabase Free in Irlanda (UE; il piano indicava Francoforte), Cloudf
 - Il piano Free si ferma dopo una settimana senza uso e non ha backup.
 
 ## Aperte
+- Collegamento diretto: ogni partecipante può risalire all'indirizzo di rete dell'altro. Il server di passaggio usa una rete mondiale, non solo UE (DPO).
+- Chi riceve il video può registrarlo con altri mezzi: va detto nell'informativa.
+- Squillo sul telefono del familiare: una pagina web può solo mandare una notifica. Per uno squillo vero serve un'app nativa.
 - Dopo 2 minuti senza tocchi si torna alla home, anche durante le domande: da osservare con anziani veri al telefono.
 - Testo delle quattro domande: da provare con anziani e, se possibile, con la Polizia Postale o un'associazione di consumatori.
 - Risposte solo mentre l'anziano è sulla schermata di attesa: se esce, non la vede.
