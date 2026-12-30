@@ -23,9 +23,14 @@ button { min-height: 44px; padding: 8px 18px; border: 1px solid var(--muted); bo
 .check { display: flex; align-items: center; gap: 10px; min-height: 36px; }
 .check input { width: 20px; height: 20px; flex: none; }
 .photos img { display: block; max-width: 100%; max-height: 60vh; border-radius: 8px; }
-.photos .open { background: var(--amber); border: 1px solid #b98a2d; border-radius: 8px; padding: 16px; display: grid; gap: 12px; }
-.photos .open button { min-height: 56px; }
-.photos li { border-top: 1px solid var(--line); padding-top: 12px; }
+.photos .open, .calls .open { background: var(--amber); border: 1px solid #b98a2d; border-radius: 8px; padding: 16px; display: grid; gap: 12px; }
+.photos .open button, .calls .open button { min-height: 56px; }
+.photos li, .calls li { border-top: 1px solid var(--line); padding-top: 12px; }
+.calls form { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end; border-top: 1px solid var(--line); padding-top: 16px; }
+.calls dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; margin: 0; max-width: 520px; }
+.calls dl div { display: contents; }
+.calls dd { margin: 0; font-weight: 600; }
+.calls .number { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
 .reminders li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; border-top: 1px solid var(--line); padding-top: 12px; }
 .reminders .warn { background: var(--amber); border: 1px solid #b98a2d; border-radius: 8px; padding: 12px; }
 .reminders fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
@@ -33,4 +38,4 @@ button { min-height: 44px; padding: 8px 18px; border: 1px solid var(--muted); bo
 .reminders input[type='time'] { width: 9em; }
 select { min-height: 46px; padding: 8px 12px; border: 1px solid var(--muted); border-radius: 8px; background: #fff; }
 .error { color: var(--red); font-weight: 600; }
-@media (min-width: 860px) { .dash { grid-template-columns: 1.4fr 1fr; } .dash > header, .dash > .error { grid-column: 1 / -1; } .reminders, .photos { grid-column: 1 / -1; } .timeline { grid-row: span 3; } }
+@media (min-width: 860px) { .dash { grid-template-columns: 1.4fr 1fr; } .dash > header, .dash > .error { grid-column: 1 / -1; } .reminders, .photos, .calls { grid-column: 1 / -1; } .timeline { grid-row: span 3; } }

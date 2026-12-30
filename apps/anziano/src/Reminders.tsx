@@ -96,6 +96,7 @@ export function ReminderPrompt({ item, open, hold, refresh, go, done }: {
       {item.can_snooze && <Big tone="plain" disabled={busy} onClick={() => void send('snooze_reminder', 'snoozed')}>No, dopo</Big>}
       <div className="pair">
         <Big tone="blue" onClick={() => go('door')}>Chi è alla porta?</Big>
+        <Big tone="amber" onClick={() => go('scam')}>È una truffa?</Big>
         <Big tone="sos" onClick={() => go('sos')} hint="Funzione di prova">SOS</Big>
       </div>
     </Page>

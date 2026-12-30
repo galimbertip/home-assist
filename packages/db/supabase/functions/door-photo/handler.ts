@@ -1,4 +1,4 @@
-// Cifra e consegna le foto della porta. Nessuna dipendenza: solo API web standard.
+// Cifra e consegna le foto della porta e manda le notifiche, anche per le telefonate sospette. Nessuna dipendenza: solo API web standard.
 // Chi può fare cosa lo decide il database, con l'identità di chi chiama.
 export interface Env {
   url: string; anonKey: string; serviceKey: string
@@ -98,6 +98,11 @@ export function makeHandler(env: Env, send: typeof fetch = fetch) {
     if (!auth) return json({ error: 'not_allowed' }, 401)
     const params = new URL(req.url).searchParams
     try {
+      const alert = params.get('alert')
+      if (req.method === 'POST' && alert) {
+        await rpc('claim_call_alert_push', { p_id: alert }, auth)
+        return json({ notified: await notify(await rpc<string[]>('call_alert_endpoints', { p_id: alert })) })
+      }
       if (req.method === 'POST') {
         if (Number(req.headers.get('Content-Length') ?? 0) > MAX_BYTES) return json({ error: 'invalid_photo' }, 413)
         const event = params.get('event')

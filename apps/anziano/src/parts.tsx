@@ -13,7 +13,7 @@ export function Page({ title, logo, back, children }: { title: string; logo?: st
 }
 
 export function Big({ tone, hint, children, ...rest }: {
-  tone: 'teal' | 'blue' | 'mint' | 'sos' | 'plain'; hint?: string; children: ReactNode; onClick: () => void; disabled?: boolean
+  tone: 'teal' | 'blue' | 'mint' | 'amber' | 'sos' | 'plain'; hint?: string; children: ReactNode; onClick: () => void; disabled?: boolean
 }) {
   return <button className={`big ${tone}`} {...rest}>{children}{hint && <small>{hint}</small>}</button>
 }

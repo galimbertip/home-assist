@@ -1,10 +1,19 @@
-import { connect, photoFunction } from '@home-assist/db'
+import { type CallReplies, call, connect, photoFunction } from '@home-assist/db'
 
 export const db = connect(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_KEY)
 
 export async function sendPhoto(event: string, photo: Blob): Promise<{ id: string; notified: boolean }> {
   const res = await photoFunction(db, import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_KEY, { event }, photo)
   return res.json()
+}
+
+/** Prima si salva l'avviso, poi si prova a notificarlo: la notifica può fallire senza perderlo. */
+export async function sendCallAlert(id: string, recipient: string, r: CallReplies): Promise<boolean> {
+  await call(db, 'send_call_alert', { p_id: id, p_recipient: recipient, p_money: r.money, p_secrecy: r.secrecy, p_identity: r.identity, p_hurry: r.hurry })
+  try {
+    const res = await photoFunction(db, import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_KEY, { alert: id })
+    return (await res.json()).notified
+  } catch { return false }
 }
 
 const DEVICE_KEY = 'home-assist.device'

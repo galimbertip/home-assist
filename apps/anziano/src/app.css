@@ -18,7 +18,7 @@ h2 { font-size: 32px; line-height: 1.25; }
 .card:not([class*=' ']) { background: #fff; }
 .card > * + * { margin-top: 10px; }
 .card.stack > * + * { margin-top: 0; }
-.card ul { padding-left: 1em; }
+.card ul, .card ol { padding-left: 1em; }
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: auto; }
 .next { background: #fff; }
 .quiet { display: flex; flex-direction: column; border-top: 2px solid var(--line); }

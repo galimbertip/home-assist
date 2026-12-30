@@ -1,6 +1,6 @@
 # T.A.L.I.A.
 
-`home-assist` è il nome tecnico di repo, database e pacchetti. Stato: **M2a**, prototipo locale. Non usare con persone o dati reali.
+`home-assist` è il nome tecnico di repo, database e pacchetti. Stato: **M3**, prototipo locale. Non usare con persone o dati reali.
 
 - `apps/anziano`: PWA per l'anziano (porta 5173)
 - `apps/famiglia`: dashboard famiglia (porta 5174)
@@ -30,6 +30,8 @@ Oppure a mano:
 4. In **Promemoria** dia il consenso e autorizzi il familiare: ora può creare un promemoria dalla dashboard.
 
 5. In **Camere e privacy > Camera porta** scelga a chi poter mandare la foto. Da lì in poi, dopo lo scatto compare **Chiedi a…**.
+
+6. **È una truffa?** guida l'anziano con quattro domande durante una telefonata sospetta. Alla famiglia arriva qualcosa solo se preme **Avvisa…**. Dalla dashboard la famiglia tiene un proprio elenco di numeri segnalati.
 
 Per ricevere i promemoria il tablet deve restare acceso, in carica e con l'app aperta. Dopo ogni apertura tocchi lo schermo una volta: il browser permette suono e voce solo dopo un tocco.
 

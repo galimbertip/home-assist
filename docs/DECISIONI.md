@@ -47,6 +47,16 @@ Prese durante lo sviluppo, da rivedere:
 - **Conferma di ricezione:** il familiare sa se la risposta è arrivata al dispositivo, altrimenti è invitato a telefonare.
 - Senza consenso all'invio, "Voglio sentire..." resta un invito a telefonare e lo dichiara.
 
+## M3, telefonate sospette
+Confermate: numeri inseriti solo dalla famiglia, nessun blocco automatico, avvisi tenuti 30 giorni (o 7), risposte con pulsanti e non a voce. M2b (descrizione della foto con AI) rimandata a dopo il parere del DPO.
+
+Prese durante lo sviluppo, da rivedere:
+- **Basta un "Sì" o un "Non lo so"** per consigliare di riagganciare. Con quattro "No" l'app dice che non può esserne certa.
+- **Le risposte restano sul dispositivo** finché l'anziano non preme "Avvisa…". Premere vale per quell'avviso e quella persona: non c'è un consenso permanente.
+- **Il numero di chi ha chiamato non viene chiesto né inviato.** Quello scritto in "Controlla un numero" arriva al database solo per il confronto e non viene salvato.
+- **L'elenco dei numeri è privato di ogni casa.** I numeri possono essere falsificati: l'app avvisa di non segnalare banche o enti.
+- Le domande funzionano anche senza rete, se l'app è già aperta o installata.
+
 ## Versione di prova online
 Confermate: Supabase Free in Irlanda (UE; il piano indicava Francoforte), Cloudflare per le pagine, 2-3 persone invitate, solo dati di prova.
 
@@ -56,6 +66,8 @@ Confermate: Supabase Free in Irlanda (UE; il piano indicava Francoforte), Cloudf
 - Il piano Free si ferma dopo una settimana senza uso e non ha backup.
 
 ## Aperte
+- Dopo 2 minuti senza tocchi si torna alla home, anche durante le domande: da osservare con anziani veri al telefono.
+- Testo delle quattro domande: da provare con anziani e, se possibile, con la Polizia Postale o un'associazione di consumatori.
 - Risposte solo mentre l'anziano è sulla schermata di attesa: se esce, non la vede.
 - Durata del limite per farmaci con orario critico: va validata con un medico.
 - Classificazione del prodotto (dispositivo medico o no) alla luce dei promemoria sui farmaci.

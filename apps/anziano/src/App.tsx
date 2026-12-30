@@ -5,11 +5,12 @@ import { Door } from './Door.tsx'
 import { Interior } from './Interior.tsx'
 import { CameraSettings, Privacy } from './Privacy.tsx'
 import { ReminderPrompt, Reminders } from './Reminders.tsx'
+import { Scam } from './Scam.tsx'
 import { db, soundReady, speak } from './lib.ts'
 import { Big, Page, useSpoken } from './parts.tsx'
 import { useIdle, useReminders, useWakeLock } from './useReminders.ts'
 
-export type View = 'home' | 'door' | 'interior' | 'sos' | 'call' | 'privacy' | 'reminders' | CameraSettingsView
+export type View = 'home' | 'door' | 'interior' | 'sos' | 'call' | 'privacy' | 'reminders' | 'scam' | CameraSettingsView
 type CameraSettingsView = `settings:${CameraRole}`
 
 export function App() {
@@ -42,7 +43,9 @@ export function App() {
   const current = answering ?? reminders.due[0]
 
   // Senza rete la porta resta raggiungibile solo come consiglio prudente.
-  if (failed && !home) return <Offline retry={reload} />
+  // Le domande sulle telefonate funzionano anche senza rete.
+  if (view === 'scam' && (home || failed)) return <Scam home={home ?? undefined} reload={reload} back={goHome} />
+  if (failed && !home) return <Offline retry={reload} scam={() => setView('scam')} />
   if (home === undefined) return <Page title="Un momento…" />
   if (home === null || home.me.role !== 'elder') return <Join done={reload} wrongRole={!!home} />
 
@@ -89,6 +92,7 @@ function Home({ home, go, board, offline }: {
       </section>}
       <div className="actions">
         <Big tone="blue" onClick={() => go('door')} hint="Scatta una foto e si spegne">Chi è alla porta?</Big>
+        <Big tone="amber" onClick={() => go('scam')} hint="Telefonate e messaggi strani">È una truffa?</Big>
         <Big tone="mint" onClick={() => go('call')} hint="Funzione di prova">Chiama famiglia</Big>
         <Big tone="sos" onClick={() => go('sos')} hint="Funzione di prova: non avvisa nessuno">SOS</Big>
       </div>
@@ -123,7 +127,7 @@ function Demo({ title, text, back }: { title: string; text: string; back: () => 
   )
 }
 
-function Offline({ retry }: { retry: () => void }) {
+function Offline({ retry, scam }: { retry: () => void; scam: () => void }) {
   return (
     <Page title="Non riesco a collegarmi">
       <div className="card amber" role="status">
@@ -131,6 +135,7 @@ function Offline({ retry }: { retry: () => void }) {
         <p>Per un’emergenza chiami il 112 dal telefono.</p>
       </div>
       <Big tone="teal" onClick={retry}>Riprova</Big>
+      <Big tone="amber" onClick={scam} hint="Funziona anche senza rete">È una truffa?</Big>
     </Page>
   )
 }

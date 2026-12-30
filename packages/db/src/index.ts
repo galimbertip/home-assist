@@ -14,7 +14,7 @@ export interface Member { user_id: string; role: MemberRole; display_name: strin
 export interface AccessRow { id: number; area: 'camera' | 'reminders' | 'photo'; viewer_name: string; camera_role: CameraRole | null; event_count: number; created_at: string }
 export interface HomeState {
   me: Member
-  household: { id: string; name: string; elder_name: string; interior_module_enabled: boolean }
+  household: { id: string; name: string; elder_name: string; interior_module_enabled: boolean; call_alert_days: number }
   members: Member[]
   cameras: { role: CameraRole; device_id: string; media_device_id: string; room: Room }[]
   zones: { room: Room; allowed: boolean }[]
@@ -56,6 +56,22 @@ export interface PhotoRequest {
   id: string; sent_at: string; answer: PhotoAnswer | null; opened: boolean; answer_seen: boolean; seconds_left: number; has_photo: boolean
 }
 
+export type CallReply = 'yes' | 'no' | 'unsure'
+export type CallSign = 'money' | 'secrecy' | 'identity' | 'hurry'
+export type CallReplies = Record<CallSign, CallReply>
+export interface CallAlert extends CallReplies { id: string; recipient_name: string; created_at: string; acknowledged: boolean }
+/** L'ordine è quello delle domande. */
+export const CALL_SIGNS: { key: CallSign; question: string; label: string }[] = [
+  { key: 'money', question: 'Le chiedono soldi, codici o dati della carta?', label: 'Chiedono soldi, codici o dati della carta' },
+  { key: 'secrecy', question: 'Le chiedono di non dirlo a nessuno?', label: 'Chiedono di non dirlo a nessuno' },
+  { key: 'identity', question: 'Dicono di essere la banca, la polizia o un parente?', label: 'Dicono di essere banca, polizia o un parente' },
+  { key: 'hurry', question: 'Le mettono fretta?', label: 'Mettono fretta' },
+]
+export const REPLY_LABEL: Record<CallReply, string> = { yes: 'Sì', no: 'No', unsure: 'Non lo so' }
+export type NumberReason = 'scam' | 'nuisance' | 'other'
+export const REASON_LABEL: Record<NumberReason, string> = { scam: 'Sospetta truffa', nuisance: 'Chiamate insistenti', other: 'Altro motivo' }
+export interface ReportedNumber { id: string; number: string; reason: NumberReason; added_by_name: string | null; created_at: string }
+
 const DAYS = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom']
 export const dayLabel = (d: number) => DAYS[d - 1]
 export const daysText = (days: number[]) => (days.length === 7 ? 'tutti i giorni' : days.map(dayLabel).join(', '))
@@ -66,11 +82,11 @@ export const timeText = (iso: string) =>
 export const backendUrl = (url: string) => new URL(url, location.origin).href.replace(/\/$/, '')
 export const connect = (url: string, key: string) => createClient(backendUrl(url), key)
 
-/** Chiama la funzione server che cifra e consegna le foto della porta. */
+/** Chiama la funzione server: foto della porta (`event`, `request`) o notifica di un avviso (`alert`). */
 export async function photoFunction(db: SupabaseClient, url: string, key: string, query: Record<string, string>, photo?: Blob) {
   const { data } = await db.auth.getSession()
   const res = await fetch(`${backendUrl(url)}/functions/v1/door-photo?${new URLSearchParams(query)}`, {
-    method: photo ? 'POST' : 'GET',
+    method: photo || query.alert ? 'POST' : 'GET',
     // La funzione rifiuta comunque ogni regione diversa da questa.
     headers: { 'x-region': 'eu-west-1', apikey: key, Authorization: `Bearer ${data.session?.access_token ?? ''}`, ...(photo && { 'Content-Type': 'image/jpeg' }) },
     body: photo,

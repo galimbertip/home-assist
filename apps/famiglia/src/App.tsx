@@ -5,6 +5,8 @@ import {
 } from '@home-assist/db'
 import { disablePush } from './push.ts'
 import logo from '@home-assist/ui/logo.svg'
+import { CallAlerts } from './CallAlerts.tsx'
+import { Notifications } from './Notifications.tsx'
 import { PhotoRequests } from './PhotoRequests.tsx'
 import { Reminders } from './Reminders.tsx'
 
@@ -130,6 +132,7 @@ function Dashboard({ home, reload }: { home: HomeState; reload: () => Promise<vo
       {error && <p className="error" role="alert">{error}</p>}
       {isFamily && <PhotoRequests db={db} elder={home.household.elder_name}
         load={(id) => photoFunction(db, URL_, KEY, { request: id }).then((r) => r.blob())} />}
+      {isFamily && <CallAlerts db={db} elder={home.household.elder_name} />}
       <Reminders db={db} elder={home.household.elder_name} canEdit={isFamily} />
       <section className="timeline">
         <div className="head"><h2>Eventi delle camere</h2><button onClick={() => void reload().then(read)}>Aggiorna</button></div>
@@ -157,6 +160,7 @@ function Dashboard({ home, reload }: { home: HomeState; reload: () => Promise<vo
         </label>}
       </section>
       {isFamily && <>
+        <Notifications db={db} elder={home.household.elder_name} />
         <section>
           <h2>Inviti</h2>
           <ul>{home.members.map((m) => <li key={m.user_id}>{m.display_name} · {ROLE_LABEL[m.role]}</li>)}</ul>
