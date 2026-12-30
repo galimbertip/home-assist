@@ -8,7 +8,7 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
 }
 
 /** Apre una camera e la spegne comunque, anche se l'apertura arriva dopo il tempo massimo. */
-async function useCamera<T>(video: MediaTrackConstraints | true, work: (s: MediaStream) => Promise<T>): Promise<T> {
+async function withCamera<T>(video: MediaTrackConstraints | true, work: (s: MediaStream) => Promise<T>): Promise<T> {
   let expired = false
   const opening = navigator.mediaDevices.getUserMedia({ video, audio: false }).then((s) => {
     if (expired) stop(s)
@@ -24,7 +24,7 @@ async function useCamera<T>(video: MediaTrackConstraints | true, work: (s: Media
 
 /** Una sola foto, dalla camera indicata e solo da quella. Resta in memoria, mai su disco o in rete. */
 export function takePhoto(mediaDeviceId: string): Promise<HTMLCanvasElement> {
-  return useCamera({ deviceId: { exact: mediaDeviceId } }, async (stream) => {
+  return withCamera({ deviceId: { exact: mediaDeviceId } }, async (stream) => {
     const used = stream.getVideoTracks()[0]?.getSettings().deviceId
     if (used !== mediaDeviceId) throw new Error('wrong_camera')
     const video = document.createElement('video')
@@ -45,6 +45,6 @@ export function takePhoto(mediaDeviceId: string): Promise<HTMLCanvasElement> {
 
 /** Il browser rivela i nomi delle camere solo dopo averne accesa una per un istante. */
 export function findCameras(): Promise<MediaDeviceInfo[]> {
-  return useCamera(true, async () =>
+  return withCamera(true, async () =>
     (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput' && d.deviceId))
 }

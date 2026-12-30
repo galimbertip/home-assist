@@ -28,6 +28,7 @@ Il browser concede la camera solo su `localhost` o HTTPS: per provare da un tabl
 ## Test
 ```bash
 npx playwright install chromium   # solo la prima volta
+npm run lint
 npm run typecheck
 npm run test:db
 npm run test:e2e

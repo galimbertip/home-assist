@@ -7,6 +7,7 @@ PRD e piano in questa cartella sono copie non modificate. Qui si annotano le sce
 - Due camere con ruoli `door` e `interior`: consenso, permessi, eventi e retention separati.
 - Porta avviata a mano dall'anziano. Interna con esito simulato: il codice non accende la camera per il controllo.
 - Nessuna foto salvata o inviata. Il servizio Storage è spento.
+- ESLint per il lint. TypeScript resta alla 6.0 finché `typescript-eslint` non supporta la 7.
 - Retention predefinita 30 giorni, solo riducibile.
 
 ## Prese durante lo sviluppo, da rivedere
