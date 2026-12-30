@@ -20,5 +20,11 @@ button { min-height: 44px; padding: 8px 18px; border: 1px solid var(--muted); bo
 .code { display: block; font-size: 2.2rem; font-weight: 700; letter-spacing: 0.1em; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 36px; }
 .check input { width: 20px; height: 20px; flex: none; }
+.reminders li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.reminders .warn { background: var(--amber); border: 1px solid #b98a2d; border-radius: 8px; padding: 12px; }
+.reminders fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.reminders form { border-top: 1px solid var(--line); padding-top: 16px; max-width: 520px; }
+.reminders input[type='time'] { width: 9em; }
+select { min-height: 46px; padding: 8px 12px; border: 1px solid var(--muted); border-radius: 8px; background: #fff; }
 .error { color: var(--red); font-weight: 600; }
-@media (min-width: 860px) { .dash { grid-template-columns: 1.4fr 1fr; } .dash > header, .dash > .error { grid-column: 1 / -1; } .timeline { grid-row: span 3; } }
+@media (min-width: 860px) { .dash { grid-template-columns: 1.4fr 1fr; } .dash > header, .dash > .error { grid-column: 1 / -1; } .reminders { grid-column: 1 / -1; } .timeline { grid-row: span 3; } }

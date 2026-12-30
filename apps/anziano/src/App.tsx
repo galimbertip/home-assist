@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
-import { type CameraRole, type HomeState, call, loadHome } from '@home-assist/db'
+import { type CameraRole, type DueReminder, type HomeState, type ReminderBoard, call, loadHome, timeText } from '@home-assist/db'
 import { Door } from './Door.tsx'
 import { Interior } from './Interior.tsx'
 import { CameraSettings, Privacy } from './Privacy.tsx'
-import { db } from './lib.ts'
+import { ReminderPrompt, Reminders } from './Reminders.tsx'
+import { db, soundReady } from './lib.ts'
 import { Big, Page, useSpoken } from './parts.tsx'
+import { useIdle, useReminders, useWakeLock } from './useReminders.ts'
 
-export type View = 'home' | 'door' | 'interior' | 'sos' | 'call' | 'privacy' | CameraSettingsView
+export type View = 'home' | 'door' | 'interior' | 'sos' | 'call' | 'privacy' | 'reminders' | CameraSettingsView
 type CameraSettingsView = `settings:${CameraRole}`
 
 export function App() {
@@ -28,23 +30,41 @@ export function App() {
   }, [reload])
   useEffect(() => { window.scrollTo(0, 0) }, [view])
 
+  const isElder = home?.me.role === 'elder'
+  const reminders = useReminders(isElder)
+  useWakeLock(isElder && !!reminders.board?.consent)
+  const goHome = useCallback(() => { setView('home'); void reload() }, [reload])
+  // Una schermata dimenticata aperta non deve nascondere i promemoria.
+  useIdle(view !== 'home', goHome)
+  const [answering, setAnswering] = useState<DueReminder>()
+  const current = answering ?? reminders.due[0]
+
   // Senza rete la porta resta raggiungibile solo come consiglio prudente.
   if (failed && !home) return <Offline retry={reload} />
   if (home === undefined) return <Page title="Un momento…" />
   if (home === null || home.me.role !== 'elder') return <Join done={reload} wrongRole={!!home} />
 
-  const back = () => { setView('home'); void reload() }
+  const back = goHome
   if (view === 'door') return <Door home={home} go={setView} back={back} />
   if (view === 'interior') return <Interior home={home} go={setView} back={back} />
   if (view === 'sos') return <Demo title="SOS" text="Per chiedere aiuto adesso, chiami il 112 dal telefono." back={back} />
   if (view === 'call') return <Demo title="Chiama famiglia" text="Per parlare con la famiglia, usi il telefono." back={back} />
+  if (view === 'reminders') return <Reminders home={home} board={reminders.board} refresh={reminders.refresh} back={back} />
   if (view === 'privacy') return <Privacy home={home} go={setView} back={back} />
   if (view.startsWith('settings:'))
     return <CameraSettings key={view} role={view.slice(9) as CameraRole} home={home} reload={reload} back={() => setView('privacy')} />
-  return <Home home={home} go={setView} />
+  if (current)
+    return <ReminderPrompt key={current.id} item={current} hold={setAnswering}
+      open={reminders.due.some((d) => d.id === current.id)} refresh={reminders.refresh}
+      go={(v) => { setAnswering(undefined); setView(v) }}
+      done={() => { setAnswering(undefined); reminders.dismiss(current.id) }} />
+  return <Home home={home} go={setView} board={reminders.board} offline={reminders.offline} />
 }
 
-function Home({ home, go }: { home: HomeState; go: (v: View) => void }) {
+function Home({ home, go, board, offline }: {
+  home: HomeState; go: (v: View) => void; board?: ReminderBoard; offline: boolean
+}) {
+  const [, redraw] = useState(0)
   const [now, setNow] = useState(new Date())
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 10_000)
@@ -59,6 +79,12 @@ function Home({ home, go }: { home: HomeState; go: (v: View) => void }) {
         <p className="clock">{now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}</p>
         <p className="date">{now.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
       </header>
+      {board?.consent && (offline || !soundReady() || board.next) && <section className="card next">
+        {offline ? <p><strong>Manca la rete:</strong> i promemoria non arrivano.</p> : <>
+          {board.next && <p>Prossimo promemoria<br /><strong>{board.next.name}, {whenText(board.next.due_at, now)}</strong></p>}
+          {!soundReady() && <Big tone="plain" onClick={() => redraw((n) => n + 1)}>Attiva il suono</Big>}
+        </>}
+      </section>}
       <div className="actions">
         <Big tone="blue" onClick={() => go('door')} hint="Scatta una foto e si spegne">Chi è alla porta?</Big>
         <Big tone="mint" onClick={() => go('call')} hint="Funzione di prova">Chiama famiglia</Big>
@@ -68,10 +94,18 @@ function Home({ home, go }: { home: HomeState; go: (v: View) => void }) {
         <button className="row" onClick={() => go('interior')}>
           <span className="dot" aria-hidden="true" />Camera interna: spenta
         </button>
+        <button className="row" onClick={() => go('reminders')}>Promemoria</button>
         <button className="row" onClick={() => go('privacy')}>Camere e privacy</button>
       </div>
     </main>
   )
+}
+
+function whenText(iso: string, now: Date) {
+  const day = (d: Date) => d.toLocaleDateString('it-IT', { timeZone: 'Europe/Rome' })
+  const due = new Date(iso)
+  const name = day(due) === day(now) ? 'oggi' : due.toLocaleDateString('it-IT', { weekday: 'long', timeZone: 'Europe/Rome' })
+  return `${name} alle ${timeText(iso)}`
 }
 
 function Demo({ title, text, back }: { title: string; text: string; back: () => void }) {

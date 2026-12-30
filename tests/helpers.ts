@@ -40,3 +40,19 @@ export async function newElder(family: SupabaseClient) {
 }
 export const consent = (db: SupabaseClient, role: string, granted = true) =>
   rpc(db, 'set_consent', { p_role: role, p_granted: granted, p_text_version: 'test' })
+
+export const reminderConsent = (db: SupabaseClient, granted = true) =>
+  rpc(db, 'set_reminder_consent', { p_granted: granted, p_text_version: 'test' })
+export const saveReminder = (db: SupabaseClient, over: object = {}) =>
+  rpc<string>(db, 'save_reminder', {
+    p_id: null, p_kind: 'medicine', p_name: 'Pastiglia della pressione', p_times: ['23:59'],
+    p_weekdays: [1, 2, 3, 4, 5, 6, 7], p_active: true, ...over,
+  })
+/** Ora italiana, spostata di alcuni minuti, come "HH:MM". */
+export const romeTime = (minutes: number) =>
+  new Date(Date.now() + minutes * 60_000).toLocaleTimeString('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' })
+/** Simula il passare del tempo spostando indietro una scadenza. */
+export const shiftOccurrence = (id: string, minutes: number) =>
+  sql(`update public.reminder_occurrences set due_at = due_at - interval '${minutes} minutes',
+    prompt_at = prompt_at - interval '${minutes} minutes', deadline = deadline - interval '${minutes} minutes',
+    shown_at = shown_at - interval '${minutes} minutes' where id = '${id}'`)

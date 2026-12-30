@@ -18,7 +18,20 @@ PRD e piano in questa cartella sono copie non modificate. Qui si annotano le sce
 - **"Tutto bene" e promemoria del mockup:** assenti, perché in M0 nessun dato li giustificherebbe.
 - **SOS e Chiama famiglia:** solo dimostrativi, lo dicono sul pulsante e nella schermata.
 
+## M1, promemoria
+Confermate: solo pulsanti, avvisi solo nella dashboard, nessuna foto dei farmaci, app sempre aperta sul tablet.
+
+Prese durante lo sviluppo, da rivedere:
+- **Rinvii e limite di tempo:** due rinvii da 15 minuti non stanno in 30 minuti. "No, dopo" sposta quindi il limite, mai oltre un'ora dall'orario previsto. Senza rinvii resta di 30 minuti.
+- **Prima il consenso, poi i dati:** la famiglia non può inserire farmaci finché l'anziano non acconsente e non la autorizza.
+- **Revoca:** nasconde promemoria e risposte alla famiglia; per eliminarli c'è "Cancella promemoria e risposte".
+- **Registro:** la dashboard si aggiorna ogni minuto, ma registra al massimo una lettura ogni 15 minuti per familiare.
+- **Porta e SOS** restano raggiungibili mentre un promemoria è a schermo.
+- **Ritorno automatico alla home** dopo 2 minuti senza tocchi, per non nascondere i promemoria.
+
 ## Aperte
+- Durata del limite per farmaci con orario critico: va validata con un medico.
+- Classificazione del prodotto (dispositivo medico o no) alla luce dei promemoria sui farmaci.
 - Camera interna: pacchetto base o Plus; su richiesta, a eventi o periodica.
 - Chi esprime il consenso se la capacità dell'anziano è ridotta (DPO).
 - Informativa per visitatori, vicini e badanti ripresi (DPO).
@@ -28,6 +41,7 @@ PRD e piano in questa cartella sono copie non modificate. Qui si annotano le sce
 - La famiglia genera il codice dell'anziano: potrebbe usarlo per dare il consenso al suo posto. Serve una procedura di verifica prima del pilota.
 
 ## Prima del pilota
+- Notifiche push ed email alla famiglia: oggi chi non apre la dashboard non viene avvisato.
 - Cifratura a riposo e regione UE del fornitore; in locale il database non è cifrato.
 - Limiti di accesso di produzione e protezione dai bot: quelli locali sono alzati per i test.
 - Conferma email, recupero password e cancellazione dell'account familiare.

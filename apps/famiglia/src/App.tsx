@@ -3,6 +3,7 @@ import {
   CAMERA_LABEL, type CameraRole, type HomeEvent, type HomeState, type MemberRole, OUTCOME_LABEL,
   PRIVATE_ROOMS, ROOM_LABEL, call, connect, loadHome,
 } from '@home-assist/db'
+import { Reminders } from './Reminders.tsx'
 
 const db = connect(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_KEY)
 const field = (e: FormEvent<HTMLFormElement>) => {
@@ -119,8 +120,9 @@ function Dashboard({ home, reload }: { home: HomeState; reload: () => Promise<vo
         <button onClick={() => void db.auth.signOut().then(reload)}>Esci</button>
       </header>
       {error && <p className="error" role="alert">{error}</p>}
+      <Reminders db={db} elder={home.household.elder_name} canEdit={isFamily} />
       <section className="timeline">
-        <div className="head"><h2>Eventi</h2><button onClick={() => void reload().then(read)}>Aggiorna</button></div>
+        <div className="head"><h2>Eventi delle camere</h2><button onClick={() => void reload().then(read)}>Aggiorna</button></div>
         <p className="note">Ogni volta che apre o aggiorna gli eventi, {home.household.elder_name} lo vede nel proprio registro.</p>
         {events?.length ? <ol>{events.map((e) => (
           <li key={e.id}>

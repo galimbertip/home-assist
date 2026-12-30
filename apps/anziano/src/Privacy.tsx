@@ -37,14 +37,14 @@ export function Privacy({ home, go, back }: { home: HomeState; go: (v: View) => 
       <section className="card">
         <h2>Chi ha guardato</h2>
         {log?.length ? <ul>{log.map((r) => (
-          <li key={r.id}>{r.viewer_name}: {CAMERA_LABEL[r.camera_role].toLowerCase()}, {new Date(r.created_at).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })}</li>
+          <li key={r.id}>{r.viewer_name}: {r.camera_role ? CAMERA_LABEL[r.camera_role].toLowerCase() : 'promemoria'}, {new Date(r.created_at).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })}</li>
         ))}</ul> : <p>{log ? 'Nessuno.' : 'Un momento…'}</p>}
       </section>
       {error && <p className="error" role="alert">{error}</p>}
       {confirm ? (
         <section className="card rose stack">
           <h2>Cancellare tutto?</h2>
-          <p>Si cancellano casa, consensi, camere ed eventi, anche per la famiglia. Non si può annullare.</p>
+          <p>Si cancellano casa, consensi, camere, eventi e promemoria, anche per la famiglia. Non si può annullare.</p>
           <Big tone="sos" onClick={() => void deleteAll()}>Sì, cancella tutto</Big>
           <Big tone="plain" onClick={() => setConfirm(false)}>No, lascia tutto</Big>
         </section>

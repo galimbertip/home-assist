@@ -11,7 +11,7 @@ export interface HomeEvent {
   id: string; camera_role: CameraRole; outcome: Outcome; simulated: boolean; created_at: string; expires_at: string
 }
 export interface Member { user_id: string; role: MemberRole; display_name: string }
-export interface AccessRow { id: number; viewer_name: string; camera_role: CameraRole; event_count: number; created_at: string }
+export interface AccessRow { id: number; viewer_name: string; camera_role: CameraRole | null; event_count: number; created_at: string }
 export interface HomeState {
   me: Member
   household: { id: string; name: string; elder_name: string; interior_module_enabled: boolean }
@@ -39,6 +39,22 @@ export const OUTCOME_LABEL: Record<Outcome, string> = {
   no_movement: 'Movimento non rilevato: può dormire, essere fuori o non inquadrato',
   not_verifiable: 'Non verificabile',
 }
+
+export type ReminderKind = 'medicine' | 'meal'
+export type ReminderStatus = 'confirmed' | 'postponed' | 'waiting' | 'unconfirmed' | 'not_shown'
+export interface Reminder { id: string; kind: ReminderKind; name: string; times: string[]; weekdays: number[]; active: boolean }
+export interface DueReminder { id: string; kind: ReminderKind; name: string; due_at: string; can_snooze: boolean; seconds_left: number }
+export interface ReminderLog { id: string; kind: ReminderKind; name: string; due_at: string; confirmed_at: string | null; prompt_at: string; status: ReminderStatus }
+export interface ReminderBoard {
+  consent: boolean; allowed: boolean; retention_days: number | null; viewers: string[]
+  reminders: Reminder[]; log: ReminderLog[]; next: { kind: ReminderKind; name: string; due_at: string } | null
+}
+
+const DAYS = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom']
+export const dayLabel = (d: number) => DAYS[d - 1]
+export const daysText = (days: number[]) => (days.length === 7 ? 'tutti i giorni' : days.map(dayLabel).join(', '))
+export const timeText = (iso: string) =>
+  new Date(iso).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' })
 
 export const connect = (url: string, key: string) => createClient(url, key)
 

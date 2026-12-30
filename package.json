@@ -17,7 +17,8 @@
     "typecheck": "tsc --noEmit",
     "test:db": "vitest run",
     "test:e2e": "playwright test",
-    "lint": "eslint . --max-warnings 0"
+    "lint": "eslint . --max-warnings 0",
+    "db:migrate": "supabase migration up --workdir packages/db"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
