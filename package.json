@@ -1,0 +1,41 @@
+{
+  "name": "home-assist",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "db:start": "supabase start --workdir packages/db",
+    "db:stop": "supabase stop --workdir packages/db",
+    "db:reset": "supabase db reset --workdir packages/db",
+    "env": "node scripts/env.mjs",
+    "dev:anziano": "npm run dev -w apps/anziano",
+    "dev:famiglia": "npm run dev -w apps/famiglia",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "tsc --noEmit",
+    "test:db": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "supabase": "3.8.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "overrides": {
+    "playwright-core": "1.63.0"
+  }
+}

@@ -1,0 +1,14 @@
+/* Palette ripresa dai mockup; rosso scurito per rispettare il contrasto AA. */
+:root {
+  --navy: #17324d; --teal: #15706a; --mint: #e6f3ee; --blue: #e8eef6; --red: #a93a31;
+  --rose: #fce8e5; --amber: #fff2d9; --bg: #f7f9f6; --line: #c9d5d8; --muted: #4a5f70;
+  color: var(--navy); background: var(--bg);
+  font-family: system-ui, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, p { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: 0.6; }
+:focus-visible { outline: 4px solid #1d5fbf; outline-offset: 3px; }
