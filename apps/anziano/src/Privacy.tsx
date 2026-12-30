@@ -4,12 +4,13 @@ import { type AccessRow, ApiError, CAMERA_LABEL, type CameraRole, type HomeState
 import type { View } from './App.tsx'
 import { findCameras } from './camera.ts'
 import { db, localDevice } from './lib.ts'
+import { PhotoSharing } from './PhotoSharing.tsx'
 import { Big, CameraOn, Page } from './parts.tsx'
 
 /** Cambiare questa versione quando cambia il testo del consenso. */
-const CONSENT_VERSION = 'm0-2026-12-30'
+const CONSENT_VERSION = 'm2a-2026-12-30'
 const CONSENT_TEXT: Record<CameraRole, string> = {
-  door: 'La camera porta scatta una sola foto quando lei preme “Chi è alla porta?”. Poi si spegne. La foto non viene salvata: resta solo la sua risposta.',
+  door: 'La camera porta scatta una sola foto quando lei preme “Chi è alla porta?”. Poi si spegne. La foto non viene salvata, a meno che lei non scelga di mandarla a un familiare.',
   interior: 'La camera interna serve a vedere se c’è movimento, solo quando lo chiede lei. In questa versione è una prova e non si accende. Resta solo il risultato.',
 }
 
@@ -37,14 +38,14 @@ export function Privacy({ home, go, back }: { home: HomeState; go: (v: View) => 
       <section className="card">
         <h2>Chi ha guardato</h2>
         {log?.length ? <ul>{log.map((r) => (
-          <li key={r.id}>{r.viewer_name}: {r.camera_role ? CAMERA_LABEL[r.camera_role].toLowerCase() : 'promemoria'}, {new Date(r.created_at).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })}</li>
+          <li key={r.id}>{r.viewer_name}: {r.area === 'photo' ? 'foto della porta' : r.camera_role ? CAMERA_LABEL[r.camera_role].toLowerCase() : 'promemoria'}, {new Date(r.created_at).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })}</li>
         ))}</ul> : <p>{log ? 'Nessuno.' : 'Un momento…'}</p>}
       </section>
       {error && <p className="error" role="alert">{error}</p>}
       {confirm ? (
         <section className="card rose stack">
           <h2>Cancellare tutto?</h2>
-          <p>Si cancellano casa, consensi, camere, eventi e promemoria, anche per la famiglia. Non si può annullare.</p>
+          <p>Si cancellano casa, consensi, camere, eventi, foto e promemoria, anche per la famiglia. Non si può annullare.</p>
           <Big tone="sos" onClick={() => void deleteAll()}>Sì, cancella tutto</Big>
           <Big tone="plain" onClick={() => setConfirm(false)}>No, lascia tutto</Big>
         </section>
@@ -149,6 +150,7 @@ export function CameraSettings({ role, home, reload, back }: {
             )
           })}
         </section>
+        {role === 'door' && <PhotoSharing home={home} />}
       </>}
       <section className="card stack">
         <label>Per quanto tempo tenere i risultati?

@@ -1,12 +1,16 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react'
 import {
   CAMERA_LABEL, type CameraRole, type HomeEvent, type HomeState, type MemberRole, OUTCOME_LABEL,
-  PRIVATE_ROOMS, ROOM_LABEL, call, connect, loadHome,
+  PRIVATE_ROOMS, ROOM_LABEL, call, connect, loadHome, photoFunction,
 } from '@home-assist/db'
+import { disablePush } from './push.ts'
 import logo from '@home-assist/ui/logo.svg'
+import { PhotoRequests } from './PhotoRequests.tsx'
 import { Reminders } from './Reminders.tsx'
 
-const db = connect(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_KEY)
+const URL_ = import.meta.env.VITE_SUPABASE_URL
+const KEY = import.meta.env.VITE_SUPABASE_KEY
+const db = connect(URL_, KEY)
 const Logo = () => <img className="logo" src={logo} alt="Talia" width={864} height={392} />
 const field = (e: FormEvent<HTMLFormElement>) => {
   e.preventDefault()
@@ -121,9 +125,11 @@ function Dashboard({ home, reload }: { home: HomeState; reload: () => Promise<vo
       <header>
         <Logo />
         <div className="who"><h1>{home.household.name}</h1><p>{home.household.elder_name} · {ROLE_LABEL[home.me.role]}</p></div>
-        <button onClick={() => void db.auth.signOut().then(reload)}>Esci</button>
+        <button onClick={() => void disablePush(db).then(() => db.auth.signOut()).then(reload)}>Esci</button>
       </header>
       {error && <p className="error" role="alert">{error}</p>}
+      {isFamily && <PhotoRequests db={db} elder={home.household.elder_name}
+        load={(id) => photoFunction(db, URL_, KEY, { request: id }).then((r) => r.blob())} />}
       <Reminders db={db} elder={home.household.elder_name} canEdit={isFamily} />
       <section className="timeline">
         <div className="head"><h2>Eventi delle camere</h2><button onClick={() => void reload().then(read)}>Aggiorna</button></div>

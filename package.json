@@ -7,12 +7,15 @@
     "packages/*"
   ],
   "scripts": {
-    "db:start": "supabase start --workdir packages/db",
+    "db:start": "node scripts/secrets.mjs && supabase start --workdir packages/db",
     "db:stop": "supabase stop --workdir packages/db",
     "db:reset": "supabase db reset --workdir packages/db",
     "env": "node scripts/env.mjs",
     "dev:anziano": "npm run dev -w apps/anziano",
     "dev:famiglia": "npm run dev -w apps/famiglia",
+    "demo": "node --env-file=.env.local scripts/demo.mjs",
+    "lan:anziano": "npm run dev -w apps/anziano -- --mode lan",
+    "lan:famiglia": "npm run dev -w apps/famiglia -- --mode lan",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "tsc --noEmit",
     "test:db": "vitest run",

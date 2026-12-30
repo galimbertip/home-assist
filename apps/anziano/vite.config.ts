@@ -1,4 +1,5 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { lan } from '../../lan.ts'
 
-export default defineConfig({ plugins: [react()], envDir: '../..', server: { port: 5173, strictPort: true } })
+export default defineConfig(({ mode }) => ({ plugins: [react()], envDir: '../..', ...lan(5173, mode) }))

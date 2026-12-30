@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
@@ -56,3 +57,23 @@ export const shiftOccurrence = (id: string, minutes: number) =>
   sql(`update public.reminder_occurrences set due_at = due_at - interval '${minutes} minutes',
     prompt_at = prompt_at - interval '${minutes} minutes', deadline = deadline - interval '${minutes} minutes',
     shown_at = shown_at - interval '${minutes} minutes' where id = '${id}'`)
+
+/** Ambiente reale della funzione server: chiavi locali più credenziali dello stack locale. */
+export function functionEnv() {
+  const out = execFileSync('npx', ['supabase', 'status', '-o', 'json', '--workdir', 'packages/db'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+  const s = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1))
+  const secret = Object.fromEntries(readFileSync('packages/db/supabase/functions/.env', 'utf8').trim().split('\n')
+    .map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]))
+  return {
+    url: s.API_URL, anonKey: s.ANON_KEY, serviceKey: s.SERVICE_ROLE_KEY, photoKey: secret.PHOTO_KEY,
+    vapidPublic: secret.VAPID_PUBLIC, vapidPrivate: secret.VAPID_PRIVATE, vapidSubject: secret.VAPID_SUBJECT,
+  }
+}
+export const photoConsent = (db: SupabaseClient, recipient: string | null) =>
+  rpc(db, 'set_photo_consent', { p_recipient: recipient, p_text_version: 'test' })
+/** Camera porta collegata ed evento appena aperto. */
+export async function doorEvent(elder: SupabaseClient) {
+  const device = await rpc<string>(elder, 'register_device', { p_name: 'Tablet' })
+  await rpc(elder, 'assign_camera', { p_role: 'door', p_device: device, p_media_device_id: 'cam-a', p_room: 'entrance' })
+  return (await rpc<{ event_id: string }[]>(elder, 'start_check', { p_role: 'door', p_device: device }))[0].event_id
+}

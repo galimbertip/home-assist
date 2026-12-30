@@ -1,5 +1,5 @@
 // SOLO SVILUPPO LOCALE. Limiti di accesso alzati per i test: non riusare in produzione.
-// Storage spento di proposito: M0 non salva immagini.
+// Storage spento di proposito: le foto inviate stanno cifrate nel database (vedi docs/DECISIONI.md).
 {
   "$schema": "https://supabase.com/schemas/config/v1.json",
   // For detailed configuration reference documentation, visit:
@@ -469,13 +469,18 @@
     // The Deno major version to use.
     "deno_version": 2,
 
+    // La funzione inoltra il token al database, che è l'unico a decidere i permessi.
     // "secrets": {
     //   "secret_key": "env(SECRET_VALUE)"
     // },
   },
 
+  "functions": {
+    "door-photo": { "verify_jwt": false }
+  },
+
   "analytics": {
-    "enabled": true,
+    "enabled": false,
     "port": 54327,
     // Configure one of the supported backends: `postgres`, `bigquery`.
     "backend": "postgres"

@@ -40,8 +40,8 @@ export function useReminders(enabled: boolean) {
   return { due, board, offline, refresh, dismiss }
 }
 
-/** Dopo due minuti senza tocchi esegue `action`. */
-export function useIdle(active: boolean, action: () => void) {
+/** Dopo due minuti senza tocchi esegue `action`. Il conto riparte anche quando cambia `step`. */
+export function useIdle(active: boolean, action: () => void, step = '') {
   const latest = useRef(action)
   useEffect(() => { latest.current = action }, [action])
   useEffect(() => {
@@ -52,7 +52,7 @@ export function useIdle(active: boolean, action: () => void) {
     const events = ['pointerdown', 'keydown', 'input'] as const
     events.forEach((e) => window.addEventListener(e, restart))
     return () => { clearTimeout(t); events.forEach((e) => window.removeEventListener(e, restart)) }
-  }, [active])
+  }, [active, step])
 }
 
 /** Tiene acceso lo schermo finché l'app è in primo piano. Il sistema può comunque rifiutare. */

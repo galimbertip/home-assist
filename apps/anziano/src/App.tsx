@@ -36,7 +36,8 @@ export function App() {
   useWakeLock(isElder && !!reminders.board?.consent)
   const goHome = useCallback(() => { setView('home'); void reload() }, [reload])
   // Una schermata dimenticata aperta non deve nascondere i promemoria.
-  useIdle(view !== 'home', goHome)
+  // La porta ha un conto proprio, perché può attendere la risposta di un familiare.
+  useIdle(view !== 'home' && view !== 'door', goHome)
   const [answering, setAnswering] = useState<DueReminder>()
   const current = answering ?? reminders.due[0]
 

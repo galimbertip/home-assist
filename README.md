@@ -1,6 +1,6 @@
 # T.A.L.I.A.
 
-`home-assist` è il nome tecnico di repo, database e pacchetti. Stato: **M1**, prototipo locale. Non usare con persone o dati reali.
+`home-assist` è il nome tecnico di repo, database e pacchetti. Stato: **M2a**, prototipo locale. Non usare con persone o dati reali.
 
 - `apps/anziano`: PWA per l'anziano (porta 5173)
 - `apps/famiglia`: dashboard famiglia (porta 5174)
@@ -19,17 +19,44 @@ npm run dev:famiglia
 npm run dev:anziano   # in un altro terminale
 ```
 
+Per provare subito, `npm run demo` crea una casa con l'account del familiare e il codice dell'anziano, e li mostra a schermo. L'anziano non ha email né password: entra solo con il codice. Un nuovo codice, quando viene usato, sostituisce il dispositivo precedente e azzera i consensi.
+
+Oppure a mano:
+
 1. Su http://localhost:5174 crei un account e una casa, poi generi il **codice per l'anziano**.
 2. Su http://localhost:5173 inserisca il codice.
 3. In **Camere e privacy** dia il consenso e colleghi la camera porta.
 
 4. In **Promemoria** dia il consenso e autorizzi il familiare: ora può creare un promemoria dalla dashboard.
 
+5. In **Camere e privacy > Camera porta** scelga a chi poter mandare la foto. Da lì in poi, dopo lo scatto compare **Chiedi a…**.
+
 Per ricevere i promemoria il tablet deve restare acceso, in carica e con l'app aperta. Dopo ogni apertura tocchi lo schermo una volta: il browser permette suono e voce solo dopo un tocco.
 
-Chi aggiorna da M0 applichi la nuova migrazione, senza perdere i dati: `npm run db:migrate`.
+Chi aggiorna da una versione precedente riavvii lo stack, applichi le migrazioni e rigeneri `.env.local`, senza perdere i dati:
 
-Il browser concede la camera solo su `localhost` o HTTPS: per provare da un tablet serve HTTPS.
+```bash
+npm run db:stop && npm run db:start && npm run db:migrate && npm run env
+```
+
+Le chiavi locali per cifrare le foto e firmare le notifiche nascono al primo avvio in `packages/db/supabase/functions/.env`. Non vanno mai nel repo; senza `PHOTO_KEY` le foto salvate non sono più leggibili.
+
+## Prova su tablet e telefono
+Camera e notifiche funzionano solo su `localhost` o in HTTPS. Per usare altri dispositivi della stessa rete serve un certificato di cui si fidano, per esempio con [mkcert](https://github.com/FiloSottile/mkcert). Al posto di `192.168.1.10` metta l'indirizzo del suo computer.
+
+```bash
+mkdir -p certs
+mkcert -install
+mkcert -cert-file certs/cert.pem -key-file certs/key.pem 192.168.1.10 localhost
+npm run lan:anziano
+npm run lan:famiglia   # in un altro terminale
+```
+
+1. Installi sul tablet e sul telefono il certificato radice indicato da `mkcert -CAROOT` (`rootCA.pem`). **Non condivida mai `rootCA-key.pem`** e tolga il certificato dai dispositivi a fine prova.
+2. Sul tablet apra `https://192.168.1.10:5173`, sul telefono `https://192.168.1.10:5174`.
+3. Su iPhone aggiunga l'app famiglia alla schermata Home e la apra da lì, poi attivi le notifiche.
+
+Usi questa modalità solo su una rete di casa fidata e con immagini di prova.
 
 ## Test
 ```bash

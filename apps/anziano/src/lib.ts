@@ -1,6 +1,11 @@
-import { connect } from '@home-assist/db'
+import { connect, photoFunction } from '@home-assist/db'
 
 export const db = connect(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_KEY)
+
+export async function sendPhoto(event: string, photo: Blob): Promise<{ id: string; notified: boolean }> {
+  const res = await photoFunction(db, import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_KEY, { event }, photo)
+  return res.json()
+}
 
 const DEVICE_KEY = 'home-assist.device'
 export const localDevice = {

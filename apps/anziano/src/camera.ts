@@ -43,6 +43,20 @@ export function takePhoto(mediaDeviceId: string): Promise<HTMLCanvasElement> {
   })
 }
 
+/** Copia ridotta per l'invio: 1280 px bastano per un volto e limitano i dati. */
+export function toJpeg(photo: HTMLCanvasElement): Promise<Blob> {
+  const scale = Math.min(1, 1280 / Math.max(photo.width, photo.height))
+  const small = document.createElement('canvas')
+  small.width = Math.round(photo.width * scale)
+  small.height = Math.round(photo.height * scale)
+  small.getContext('2d')!.drawImage(photo, 0, 0, small.width, small.height)
+  return new Promise((ok, no) => small.toBlob((b) => {
+    small.width = 0
+    if (b) ok(b)
+    else no(new Error('no_jpeg'))
+  }, 'image/jpeg', 0.8))
+}
+
 /** Il browser rivela i nomi delle camere solo dopo averne accesa una per un istante. */
 export function findCameras(): Promise<MediaDeviceInfo[]> {
   return withCamera(true, async () =>

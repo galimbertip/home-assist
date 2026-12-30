@@ -11,7 +11,7 @@ export interface HomeEvent {
   id: string; camera_role: CameraRole; outcome: Outcome; simulated: boolean; created_at: string; expires_at: string
 }
 export interface Member { user_id: string; role: MemberRole; display_name: string }
-export interface AccessRow { id: number; viewer_name: string; camera_role: CameraRole | null; event_count: number; created_at: string }
+export interface AccessRow { id: number; area: 'camera' | 'reminders' | 'photo'; viewer_name: string; camera_role: CameraRole | null; event_count: number; created_at: string }
 export interface HomeState {
   me: Member
   household: { id: string; name: string; elder_name: string; interior_module_enabled: boolean }
@@ -50,13 +50,34 @@ export interface ReminderBoard {
   reminders: Reminder[]; log: ReminderLog[]; next: { kind: ReminderKind; name: string; due_at: string } | null
 }
 
+export type PhotoAnswer = 'known' | 'do_not_open' | 'will_call'
+export interface PhotoSettings { recipient_id: string | null; recipient_name: string | null; retention_hours: number; stored_photos: number }
+export interface PhotoRequest {
+  id: string; sent_at: string; answer: PhotoAnswer | null; opened: boolean; answer_seen: boolean; seconds_left: number; has_photo: boolean
+}
+
 const DAYS = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom']
 export const dayLabel = (d: number) => DAYS[d - 1]
 export const daysText = (days: number[]) => (days.length === 7 ? 'tutti i giorni' : days.map(dayLabel).join(', '))
 export const timeText = (iso: string) =>
   new Date(iso).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' })
 
-export const connect = (url: string, key: string) => createClient(url, key)
+/** Un percorso relativo (es. "/supabase") passa dal server dell'app: serve per l'HTTPS in rete locale. */
+export const backendUrl = (url: string) => new URL(url, location.origin).href.replace(/\/$/, '')
+export const connect = (url: string, key: string) => createClient(backendUrl(url), key)
+
+/** Chiama la funzione server che cifra e consegna le foto della porta. */
+export async function photoFunction(db: SupabaseClient, url: string, key: string, query: Record<string, string>, photo?: Blob) {
+  const { data } = await db.auth.getSession()
+  const res = await fetch(`${backendUrl(url)}/functions/v1/door-photo?${new URLSearchParams(query)}`, {
+    method: photo ? 'POST' : 'GET',
+    headers: { apikey: key, Authorization: `Bearer ${data.session?.access_token ?? ''}`, ...(photo && { 'Content-Type': 'image/jpeg' }) },
+    body: photo,
+    signal: AbortSignal.timeout(15_000),
+  })
+  if (!res.ok) throw new ApiError((await res.json().catch(() => ({}))).error ?? 'failed')
+  return res
+}
 
 /** Errore con il codice stabile restituito dal database (es. "consent_missing"). */
 export class ApiError extends Error {}

@@ -6,7 +6,7 @@ PRD e piano in questa cartella sono copie non modificate. Qui si annotano le sce
 - Stack: Supabase, due app React + Vite (il piano indicava Next.js per la famiglia).
 - Due camere con ruoli `door` e `interior`: consenso, permessi, eventi e retention separati.
 - Porta avviata a mano dall'anziano. Interna con esito simulato: il codice non accende la camera per il controllo.
-- Nessuna foto salvata o inviata. Il servizio Storage è spento.
+- Nessuna foto salvata o inviata (superato in M2a, solo su richiesta). Il servizio Storage è spento.
 - ESLint per il lint. TypeScript resta alla 6.0 finché `typescript-eslint` non supporta la 7.
 - Retention predefinita 30 giorni, solo riducibile.
 
@@ -36,7 +36,19 @@ Prese durante lo sviluppo, da rivedere:
 - **Porta e SOS** restano raggiungibili mentre un promemoria è a schermo.
 - **Ritorno automatico alla home** dopo 2 minuti senza tocchi, per non nascondere i promemoria.
 
+## M2a, foto a un familiare
+Confermate: invio solo su richiesta dell'anziano, foto conservata 24 ore, notifiche push del browser, volti noti esclusi.
+
+Prese durante lo sviluppo, da rivedere:
+- **Foto cifrata nel database, non nello Storage.** Revoca, scadenza e cancellazione la eliminano nella stessa transazione, senza file orfani. Contropartita: la copia cifrata può restare nei backup del database fino alla loro scadenza.
+- **Un solo familiare per volta.** Il consenso vale per una persona precisa; cambiarla elimina le foto inviate alla precedente.
+- **Notifica vuota**, senza contenuto da cifrare: non serve una libreria. Il testo generico è nell'app.
+- **"La conosco" richiede di aver aperto la foto.** Le risposte valgono entro 2 minuti e conta la prima.
+- **Conferma di ricezione:** il familiare sa se la risposta è arrivata al dispositivo, altrimenti è invitato a telefonare.
+- Senza consenso all'invio, "Voglio sentire..." resta un invito a telefonare e lo dichiara.
+
 ## Aperte
+- Risposte solo mentre l'anziano è sulla schermata di attesa: se esce, non la vede.
 - Durata del limite per farmaci con orario critico: va validata con un medico.
 - Classificazione del prodotto (dispositivo medico o no) alla luce dei promemoria sui farmaci.
 - Camera interna: pacchetto base o Plus; su richiesta, a eventi o periodica.
@@ -48,7 +60,11 @@ Prese durante lo sviluppo, da rivedere:
 - La famiglia genera il codice dell'anziano: potrebbe usarlo per dare il consenso al suo posto. Serve una procedura di verifica prima del pilota.
 
 ## Prima del pilota
-- Notifiche push ed email alla famiglia: oggi chi non apre la dashboard non viene avvisato.
+- Conservazione e rotazione di `PHOTO_KEY` in un gestore di segreti; durata dei backup del database.
+- `VAPID_SUBJECT` con un contatto reale.
+- Tempo di arrivo delle notifiche su telefoni veri.
+- Informativa: chi riceve la foto può farne una copia.
+- Notifiche per i promemoria non confermati: oggi chi non apre la dashboard non viene avvisato.
 - Cifratura a riposo e regione UE del fornitore; in locale il database non è cifrato.
 - Limiti di accesso di produzione e protezione dai bot: quelli locali sono alzati per i test.
 - Conferma email, recupero password e cancellazione dell'account familiare.

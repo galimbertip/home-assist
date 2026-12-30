@@ -3,9 +3,9 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['**/dist/', 'test-results/', 'playwright-report/', 'packages/db/supabase/', 'apps/anziano/public/sw.js'] },
+  { ignores: ['**/dist/', 'test-results/', 'playwright-report/', 'apps/*/public/sw.js'] },
   js.configs.recommended,
-  { files: ['scripts/**'], languageOptions: { globals: { console: 'readonly' } } },
+  { files: ['scripts/**'], languageOptions: { globals: { console: 'readonly', Buffer: 'readonly', process: 'readonly', URL: 'readonly' } } },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [tseslint.configs.recommended, reactHooks.configs.flat.recommended],
