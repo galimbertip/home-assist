@@ -1,1 +1,1 @@
-{ "name": "@home-assist/ui", "private": true, "type": "module", "exports": { "./base.css": "./src/base.css" } }
+{ "name": "@home-assist/ui", "private": true, "type": "module", "exports": { "./base.css": "./src/base.css", "./logo.svg": "./src/logo.svg" } }

@@ -8,7 +8,7 @@ h2 { font-size: 32px; line-height: 1.25; }
 .actions, .stack, form { display: flex; flex-direction: column; gap: 16px; }
 .big { width: 100%; min-height: 96px; padding: 18px 24px; border: 2px solid var(--line); border-radius: 20px; font-size: 32px; font-weight: 700; text-align: left; background: #fff; }
 .big small { display: block; font-size: 28px; font-weight: 400; }
-.teal { background: var(--teal); border-color: var(--teal); color: #fff; }
+.teal { background: var(--green); border-color: var(--green); color: #fff; }
 .blue { background: var(--blue); }
 .mint { background: var(--mint); }
 .amber { background: var(--amber); }

@@ -195,6 +195,22 @@ test('home anziano: accessibile, testi da 28px, tastiera, SOS dichiarato di prov
   await a11y(page)
 })
 
+test('nome, logo e icone sono presenti nelle due app', async ({ page, request }, info) => {
+  await page.setViewportSize({ width: 820, height: 1180 })
+  for (const [url, title] of [['http://localhost:5173', 'T.A.L.I.A.'], ['http://localhost:5174', 'T.A.L.I.A. · Famiglia']]) {
+    await page.goto(url)
+    await expect(page).toHaveTitle(title)
+    const logo = page.getByRole('img', { name: 'Talia' })
+    await expect(logo).toBeVisible()
+    expect(await logo.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0)
+    await a11y(page)
+    await page.screenshot({ path: info.outputPath(`logo-${url.at(-1)}.png`) })
+  }
+  const manifest = await (await request.get('/manifest.webmanifest')).json()
+  expect(manifest.short_name).toBe('Talia')
+  for (const i of manifest.icons) expect((await request.get(i.src)).headers()['content-type']).toBe(i.type)
+})
+
 test('famiglia: crea la casa, invita l’anziano, attiva il modulo', async ({ page }, info) => {
   await page.goto('http://localhost:5174')
   await button(page, /Lo crei/).click()

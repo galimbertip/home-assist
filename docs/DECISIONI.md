@@ -18,6 +18,13 @@ PRD e piano in questa cartella sono copie non modificate. Qui si annotano le sce
 - **"Tutto bene" e promemoria del mockup:** assenti, perché in M0 nessun dato li giustificherebbe.
 - **SOS e Chiama famiglia:** solo dimostrativi, lo dicono sul pulsante e nella schermata.
 
+## Nome e logo
+- Nome dell'app: T.A.L.I.A., pronunciato e letto dalla voce "Talia". Nel codice resta `home-assist`.
+- `packages/ui/src/logo.svg` è ricavato dal PNG fornito. Se arriva il vettoriale originale, sostituirlo.
+- L'icona usa solo la "I" con l'arco: il nome intero sarebbe illeggibile.
+- La sigla per esteso non compare nelle app: testo da confermare.
+- Marchio e dominio non ancora verificati.
+
 ## M1, promemoria
 Confermate: solo pulsanti, avvisi solo nella dashboard, nessuna foto dei farmaci, app sempre aperta sul tablet.
 

@@ -1,6 +1,6 @@
-# home-assist
+# T.A.L.I.A.
 
-Nome tecnico provvisorio. Stato: **M1**, prototipo locale. Non usare con persone o dati reali.
+`home-assist` è il nome tecnico di repo, database e pacchetti. Stato: **M1**, prototipo locale. Non usare con persone o dati reali.
 
 - `apps/anziano`: PWA per l'anziano (porta 5173)
 - `apps/famiglia`: dashboard famiglia (porta 5174)

@@ -3,9 +3,11 @@ import {
   CAMERA_LABEL, type CameraRole, type HomeEvent, type HomeState, type MemberRole, OUTCOME_LABEL,
   PRIVATE_ROOMS, ROOM_LABEL, call, connect, loadHome,
 } from '@home-assist/db'
+import logo from '@home-assist/ui/logo.svg'
 import { Reminders } from './Reminders.tsx'
 
 const db = connect(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_KEY)
+const Logo = () => <img className="logo" src={logo} alt="Talia" width={864} height={392} />
 const field = (e: FormEvent<HTMLFormElement>) => {
   e.preventDefault()
   const data = new FormData(e.currentTarget)
@@ -42,6 +44,7 @@ function SignIn({ done }: { done: () => Promise<void> }) {
   }
   return (
     <main className="narrow">
+      <Logo />
       <h1>{mode === 'in' ? 'Accesso famiglia' : 'Crea un account'}</h1>
       <form onSubmit={(e) => void submit(e)}>
         <label>Email<input name="email" type="email" autoComplete="email" required /></label>
@@ -116,7 +119,8 @@ function Dashboard({ home, reload }: { home: HomeState; reload: () => Promise<vo
   return (
     <main className="dash">
       <header>
-        <div><h1>{home.household.name}</h1><p>{home.household.elder_name} · {ROLE_LABEL[home.me.role]}</p></div>
+        <Logo />
+        <div className="who"><h1>{home.household.name}</h1><p>{home.household.elder_name} · {ROLE_LABEL[home.me.role]}</p></div>
         <button onClick={() => void db.auth.signOut().then(reload)}>Esci</button>
       </header>
       {error && <p className="error" role="alert">{error}</p>}

@@ -7,9 +7,11 @@ form { display: grid; gap: 14px; }
 label { display: grid; gap: 4px; }
 input:not([type='checkbox']) { width: 100%; min-height: 46px; padding: 8px 12px; border: 1px solid var(--muted); border-radius: 8px; background: #fff; }
 button { min-height: 44px; padding: 8px 18px; border: 1px solid var(--muted); border-radius: 8px; background: #fff; }
-.primary { background: var(--teal); border-color: var(--teal); color: #fff; font-weight: 600; }
+.primary { background: var(--green); border-color: var(--green); color: #fff; font-weight: 600; }
 .link { border: 0; background: none; padding: 0; text-align: left; text-decoration: underline; }
 .dash { max-width: 1080px; margin: 0 auto; padding: 28px 20px 60px; display: grid; gap: 20px; }
+.who { flex: 1; min-width: 0; }
+.dash header .logo { width: 150px; }
 .dash header, .head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .dash section { min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 12px; align-content: start; }
 .dash ol, .dash ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }

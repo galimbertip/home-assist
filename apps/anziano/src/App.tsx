@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { type CameraRole, type DueReminder, type HomeState, type ReminderBoard, call, loadHome, timeText } from '@home-assist/db'
+import logo from '@home-assist/ui/logo.svg'
 import { Door } from './Door.tsx'
 import { Interior } from './Interior.tsx'
 import { CameraSettings, Privacy } from './Privacy.tsx'
 import { ReminderPrompt, Reminders } from './Reminders.tsx'
-import { db, soundReady } from './lib.ts'
+import { db, soundReady, speak } from './lib.ts'
 import { Big, Page, useSpoken } from './parts.tsx'
 import { useIdle, useReminders, useWakeLock } from './useReminders.ts'
 
@@ -154,7 +155,10 @@ function Join({ done, wrongRole }: { done: () => Promise<void>; wrongRole: boole
         if (error) throw error
       }
       const result = await call<string>(db, 'redeem_invite', { p_code: code })
-      if (result === 'ok') return await done()
+      if (result === 'ok') {
+        speak('Salve, sono Talia.') // senza punti: la voce non deve scandire la sigla
+        return await done()
+      }
       setError(JOIN_ERROR[result] ?? 'Qualcosa non ha funzionato. Riprovi.')
     } catch {
       setError('Non riesco a collegarmi. Riprovi tra poco.')
@@ -163,7 +167,7 @@ function Join({ done, wrongRole }: { done: () => Promise<void>; wrongRole: boole
     }
   }
   return (
-    <Page title="Benvenuto a casa">
+    <Page title="Salve, sono Talia" logo={logo}>
       <form onSubmit={(e) => { e.preventDefault(); void submit() }}>
         <label htmlFor="code">Scriva il codice di 8 cifre che le ha dato la famiglia</label>
         <input id="code" inputMode="numeric" autoComplete="one-time-code" maxLength={9} required
