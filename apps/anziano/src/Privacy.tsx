@@ -45,7 +45,7 @@ export function Privacy({ home, go, back }: { home: HomeState; go: (v: View) => 
       {confirm ? (
         <section className="card rose stack">
           <h2>Cancellare tutto?</h2>
-          <p>Si cancellano casa, consensi, camere, eventi, foto, promemoria, chiamate e avvisi sulle telefonate, anche per la famiglia. Non si può annullare.</p>
+          <p>Si cancellano casa, consensi, camere, eventi, foto, promemoria, chiamate, messaggi e avvisi sulle telefonate, anche per la famiglia. Non si può annullare.</p>
           <Big tone="sos" onClick={() => void deleteAll()}>Sì, cancella tutto</Big>
           <Big tone="plain" onClick={() => setConfirm(false)}>No, lascia tutto</Big>
         </section>

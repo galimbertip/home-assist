@@ -69,6 +69,17 @@ Prese durante lo sviluppo, da rivedere:
 - **I promemoria aspettano la fine della chiamata**, ma il loro limite di tempo continua a scorrere.
 - La revoca chiude la chiamata dal lato dell'anziano: il suo dispositivo spegne microfono e camera.
 
+## M4b, messaggi
+Confermata: messaggi scritti e letti dal tablet, al posto dei vocali con trascrizione, che manderebbe l'audio a un servizio esterno.
+
+Prese durante lo sviluppo, da rivedere:
+- **Scegliere la persona è il consenso**, separato da quello delle chiamate. Toglierla elimina i suoi messaggi non letti.
+- **Lettura automatica ad alta voce:** chi è in casa può sentire. Dalle 22 alle 7 il messaggio compare senza suono.
+- **Il familiare vede** se il messaggio è comparso e se è stato letto; l'anziano ne è informato prima di scegliere.
+- **Ordine sullo schermo:** chiamata, promemoria, messaggio. Porta, "È una truffa?" e SOS restano raggiungibili.
+- Al massimo 300 caratteri, 5 messaggi non letti e 30 al giorno per persona. Conservati 30 giorni (o 7).
+- Il testo è protetto dai permessi del database, ma non cifrato dall'app come le foto.
+
 ## Versione di prova online
 Confermate: Supabase Free in Irlanda (UE; il piano indicava Francoforte), Cloudflare per le pagine, 2-3 persone invitate, solo dati di prova.
 
@@ -78,6 +89,7 @@ Confermate: Supabase Free in Irlanda (UE; il piano indicava Francoforte), Cloudf
 - Il piano Free si ferma dopo una settimana senza uso e non ha backup.
 
 ## Aperte
+- Chi entra nell'account di un familiare potrebbe scrivere messaggi ingannevoli: valutare la verifica in due passaggi.
 - Collegamento diretto: ogni partecipante può risalire all'indirizzo di rete dell'altro. Il server di passaggio usa una rete mondiale, non solo UE (DPO).
 - Chi riceve il video può registrarlo con altri mezzi: va detto nell'informativa.
 - Squillo sul telefono del familiare: una pagina web può solo mandare una notifica. Per uno squillo vero serve un'app nativa.

@@ -8,6 +8,7 @@ import { disablePush } from './push.ts'
 import logo from '@home-assist/ui/logo.svg'
 import { CallAlerts } from './CallAlerts.tsx'
 import { Calling } from './Calling.tsx'
+import { Messages } from './Messages.tsx'
 import { Notifications } from './Notifications.tsx'
 import { PhotoRequests } from './PhotoRequests.tsx'
 import { Reminders } from './Reminders.tsx'
@@ -136,6 +137,7 @@ function Dashboard({ home, reload }: { home: HomeState; reload: () => Promise<vo
       {isFamily && <PhotoRequests db={db} elder={home.household.elder_name}
         load={(id) => photoFunction(db, URL_, KEY, { request: id }).then((r) => r.blob())} />}
       {isFamily && <Calling db={db} calls={calls} elder={home.household.elder_name} />}
+      {isFamily && <Messages db={db} elder={home.household.elder_name} />}
       {isFamily && <CallAlerts db={db} elder={home.household.elder_name} />}
       <Reminders db={db} elder={home.household.elder_name} canEdit={isFamily} />
       <section className="timeline">

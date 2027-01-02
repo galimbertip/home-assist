@@ -47,5 +47,10 @@ dialog.call::backdrop { background: #17233acc; }
 .call video + .small { position: absolute; right: 10px; bottom: 10px; }
 .call button { min-height: 52px; }
 .stop { background: var(--red); border-color: var(--red); color: #fff; font-weight: 600; }
+.messages li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.messages li p { flex: 1 1 14em; overflow-wrap: anywhere; }
+.messages .open { background: var(--amber); border: 1px solid #b98a2d; border-radius: 8px; padding: 12px; }
+.messages .open .note { color: inherit; }
+textarea { width: 100%; padding: 8px 12px; border: 1px solid var(--muted); border-radius: 8px; font: inherit; }
 .error { color: var(--red); font-weight: 600; }
 @media (min-width: 860px) { .dash { grid-template-columns: 1.4fr 1fr; } .dash > header, .dash > .error { grid-column: 1 / -1; } .reminders, .photos, .calls { grid-column: 1 / -1; } .timeline { grid-row: span 3; } }

@@ -113,10 +113,13 @@ export function makeHandler(env: Env, send: typeof fetch = fetch) {
     if (!auth) return json({ error: 'not_allowed' }, 401)
     const params = new URL(req.url).searchParams
     try {
-      const alert = params.get('alert')
-      if (req.method === 'POST' && alert) {
-        await rpc('claim_call_alert_push', { p_id: alert }, auth)
-        return json({ notified: await notify(await rpc<string[]>('call_alert_endpoints', { p_id: alert })) })
+      // Prima si prenota la notifica con l'identità di chi la chiede, poi si leggono i destinatari.
+      for (const [param, claim, endpoints] of [
+        ['alert', 'claim_call_alert_push', 'call_alert_endpoints'], ['message', 'claim_message_push', 'message_endpoints']] as const) {
+        const id = params.get(param)
+        if (req.method !== 'POST' || !id) continue
+        await rpc(claim, { p_id: id }, auth)
+        return json({ notified: await notify(await rpc<string[]>(endpoints, { p_id: id })) })
       }
       const call = params.get('call')
       if (req.method === 'POST' && call) {

@@ -72,6 +72,12 @@ export type NumberReason = 'scam' | 'nuisance' | 'other'
 export const REASON_LABEL: Record<NumberReason, string> = { scam: 'Sospetta truffa', nuisance: 'Chiamate insistenti', other: 'Altro motivo' }
 export interface ReportedNumber { id: string; number: string; reason: NumberReason; added_by_name: string | null; created_at: string }
 
+export interface PendingMessage { id: string; name: string; body: string; created_at: string }
+export interface FamilyMessage extends PendingMessage { shown: boolean; answer: 'read' | 'call_me' | null }
+export interface MessageBoard {
+  days: number; allowed: boolean; people: { user_id: string; name: string; allowed: boolean }[]; messages: FamilyMessage[]
+}
+
 const DAYS = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom']
 export const dayLabel = (d: number) => DAYS[d - 1]
 export const daysText = (days: number[]) => (days.length === 7 ? 'tutti i giorni' : days.map(dayLabel).join(', '))
@@ -82,11 +88,11 @@ export const timeText = (iso: string) =>
 export const backendUrl = (url: string) => new URL(url, location.origin).href.replace(/\/$/, '')
 export const connect = (url: string, key: string) => createClient(backendUrl(url), key)
 
-/** Chiama la funzione server: foto della porta (`event`, `request`) notifica di un avviso (`alert`) o avvio di una chiamata (`call`). */
+/** Chiama la funzione server: foto della porta (`event`, `request`) notifica di un avviso (`alert`) o di “Chiamami” (`message`), avvio di una chiamata (`call`). */
 export async function photoFunction(db: SupabaseClient, url: string, key: string, query: Record<string, string>, photo?: Blob) {
   const { data } = await db.auth.getSession()
   const res = await fetch(`${backendUrl(url)}/functions/v1/door-photo?${new URLSearchParams(query)}`, {
-    method: photo || query.alert || query.call ? 'POST' : 'GET',
+    method: photo || !query.request ? 'POST' : 'GET',
     // La funzione rifiuta comunque ogni regione diversa da questa.
     headers: { 'x-region': 'eu-west-1', apikey: key, Authorization: `Bearer ${data.session?.access_token ?? ''}`, ...(photo && { 'Content-Type': 'image/jpeg' }) },
     body: photo,

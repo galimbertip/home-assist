@@ -1,6 +1,6 @@
 # T.A.L.I.A.
 
-`home-assist` è il nome tecnico di repo, database e pacchetti. Stato: **M4a**, prototipo locale. Non usare con persone o dati reali.
+`home-assist` è il nome tecnico di repo, database e pacchetti. Stato: **M4b**, prototipo locale. Non usare con persone o dati reali.
 
 - `apps/anziano`: PWA per l'anziano (porta 5173)
 - `apps/famiglia`: dashboard famiglia (porta 5174)
@@ -33,6 +33,7 @@ Oppure a mano:
 
 6. **È una truffa?** guida l'anziano con quattro domande durante una telefonata sospetta. Alla famiglia arriva qualcosa solo se preme **Avvisa…**. Dalla dashboard la famiglia tiene un proprio elenco di numeri segnalati.
 7. **Chiama famiglia**: l'anziano dà il consenso, sceglie le persone e chiama. Dalla dashboard la famiglia chiama con **Chiama…**. Il video parte solo se ognuno accende la propria camera.
+8. **Messaggi**: l'anziano sceglie chi può scrivergli. Il messaggio compare in grande e viene letto ad alta voce; può rispondere **Ho letto** o **Chiamami**.
 
 Le chiamate vanno da un dispositivo all'altro. Fuori casa può servire il server di passaggio (TURN): si attiva con `TURN_KEY_ID` e `TURN_KEY_API_TOKEN` tra i segreti della funzione server. Senza, l'app prova solo il collegamento diretto.
 

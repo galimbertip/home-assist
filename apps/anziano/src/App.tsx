@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
-import { type CameraRole, type DueReminder, type HomeState, type ReminderBoard, call, loadHome, timeText } from '@home-assist/db'
+import { type CameraRole, type DueReminder, type HomeState, type PendingMessage, type ReminderBoard, call, loadHome, timeText } from '@home-assist/db'
 import logo from '@home-assist/ui/logo.svg'
 import { CallFamily, CallScreen, callCamera, useCallBoard } from './Calling.tsx'
 import { Door } from './Door.tsx'
 import { Interior } from './Interior.tsx'
+import { MessagePrompt, Messages, usePendingMessage } from './Messages.tsx'
 import { CameraSettings, Privacy } from './Privacy.tsx'
 import { ReminderPrompt, Reminders } from './Reminders.tsx'
 import { Scam } from './Scam.tsx'
@@ -11,7 +12,7 @@ import { calls, db, soundReady, speak } from './lib.ts'
 import { Big, Page, useSpoken } from './parts.tsx'
 import { useIdle, useReminders, useWakeLock } from './useReminders.ts'
 
-export type View = 'home' | 'door' | 'interior' | 'sos' | 'call' | 'privacy' | 'reminders' | 'scam' | CameraSettingsView
+export type View = 'home' | 'door' | 'interior' | 'sos' | 'call' | 'privacy' | 'reminders' | 'scam' | 'messages' | CameraSettingsView
 type CameraSettingsView = `settings:${CameraRole}`
 
 export function App() {
@@ -50,6 +51,13 @@ export function App() {
   useIdle(view !== 'home' && view !== 'door', goHome)
   const [answering, setAnswering] = useState<DueReminder>()
   const current = answering ?? reminders.due[0]
+  const inbox = usePendingMessage(isElder)
+  const [reading, setReading] = useState<PendingMessage>()
+  const message = reading ?? inbox.message
+  const { refresh: refreshInbox } = inbox
+  const messageDone = useCallback(() => void refreshInbox().finally(() => setReading(undefined)), [refreshInbox])
+  // Dopo "Chiamami" la chiamata può arrivare subito: il messaggio già gestito non deve ricomparire.
+  useEffect(() => { if (inCall) messageDone() }, [inCall, messageDone])
 
   // Senza rete la porta resta raggiungibile solo come consiglio prudente.
   // Le domande sulle telefonate funzionano anche senza rete.
@@ -71,6 +79,7 @@ export function App() {
     if (view === 'interior') return <Interior home={home} go={setView} back={back} />
     if (view === 'sos') return <Demo title="SOS" text="Per chiedere aiuto adesso, chiami il 112 dal telefono." back={back} />
     if (view === 'call') return <CallFamily state={callBoard} back={back} />
+    if (view === 'messages') return <Messages refreshPending={refreshInbox} back={back} />
     if (view === 'reminders') return <Reminders home={home} board={reminders.board} refresh={reminders.refresh} back={back} />
     if (view === 'privacy') return <Privacy home={home} go={setView} back={back} />
     if (view.startsWith('settings:'))
@@ -81,6 +90,9 @@ export function App() {
         open={reminders.due.some((d) => d.id === current.id)} refresh={reminders.refresh}
         go={(v) => { setAnswering(undefined); setView(v) }}
         done={() => { setAnswering(undefined); reminders.dismiss(current.id) }} />
+    // Prima i promemoria, poi i messaggi.
+    if (message && !inCall)
+      return <MessagePrompt key={message.id} item={message} hold={setReading} go={setView} done={messageDone} />
     return <Home home={home} go={setView} board={reminders.board} offline={reminders.offline} />
   }
 }
@@ -120,6 +132,7 @@ function Home({ home, go, board, offline }: {
           <span className="dot" aria-hidden="true" />Camera interna: spenta
         </button>
         <button className="row" onClick={() => go('reminders')}>Promemoria</button>
+        <button className="row" onClick={() => go('messages')}>Messaggi</button>
         <button className="row" onClick={() => go('privacy')}>Camere e privacy</button>
       </div>
     </main>
