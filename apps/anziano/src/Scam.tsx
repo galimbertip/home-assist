@@ -5,8 +5,8 @@ import { db, sendCallAlert } from './lib.ts'
 import { Big, Page, useSpoken } from './parts.tsx'
 
 type Screen = 'menu' | 'call' | 'message' | 'number' | 'block' | 'sent' | 'listen'
-/** Prototipo: con `--mode online` il codice dell'ascolto non entra nella pagina pubblicata. */
-const CAN_LISTEN = import.meta.env.MODE !== 'online'
+/** Prototipo: online c'è solo nella versione di prova; in una versione pubblica il codice non entra proprio. */
+const CAN_LISTEN = import.meta.env.MODE !== 'online' || import.meta.env.VITE_TRIAL === '1'
 
 /** Le domande non usano la rete: le risposte escono dal dispositivo solo con "Avvisa…". */
 export function Scam({ home, reload, back, inCall = false, listening }: {

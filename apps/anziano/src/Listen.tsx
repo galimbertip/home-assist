@@ -6,7 +6,7 @@ import { Big, Page, useSpoken } from './parts.tsx'
 const MAX_MS = 30 * 60_000
 
 /**
- * PROTOTIPO, assente dalla versione online: ascolta una telefonata in vivavoce.
+ * PROTOTIPO, solo in locale e nella versione di prova: ascolta una telefonata in vivavoce.
  * Niente registrazione, niente testo salvato o mostrato, niente invio.
  */
 export function Listen({ trusted, interrupted, active, questions, block, back }: {

@@ -81,14 +81,14 @@ Prese durante lo sviluppo, da rivedere:
 - Il testo è protetto dai permessi del database, ma non cifrato dall'app come le foto.
 
 ## Prototipo "Ascolta con me"
-Confermato: solo in locale, con telefonate recitate in vivavoce. Misure e limiti in `studi/ascolto/README.md`.
+Confermato: telefonate recitate in vivavoce, in locale e nella versione di prova riservata agli invitati. Misure e limiti in `studi/ascolto/README.md`.
 
 Prese durante lo sviluppo, da rivedere:
 - **Mai audio fuori dal dispositivo.** Se il browser non garantisce il riconoscimento locale dell'italiano, l'app non ascolta.
 - **Nessuna registrazione, testo o avviso alla famiglia.** Le ultime parole restano in memoria finché il microfono è acceso.
 - **Si accende solo a mano** e si spegne da solo: a un allarme, a una chiamata, se l'app va in secondo piano, dopo 30 minuti.
 - **Il silenzio non rassicura:** lo schermo lo ripete mentre ascolta.
-- **Fuori dalla versione online:** il codice viene escluso dalla compilazione, e un test lo controlla.
+- **Fuori da una versione pubblica:** senza `VITE_TRIAL=1` il codice viene escluso dalla compilazione, e un test lo controlla.
 - I promemoria e i messaggi aspettano la fine dell'ascolto.
 
 ## Versione di prova online

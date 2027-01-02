@@ -93,9 +93,14 @@ test('versione online: avviso, registrazione nascosta e regole del browser rispe
   expect(bad).toEqual([[], []])
 })
 
-test('il prototipo di ascolto non entra nella versione pubblicata', () => {
-  const files = readdirSync(join(dir, 'anziano', 'assets')).filter((f) => f.endsWith('.js'))
-  const code = files.map((f) => readFileSync(join(dir, 'anziano', 'assets', f), 'utf8')).join('')
-  expect(code).toContain('Una telefonata')
-  expect(code).not.toMatch(/Ascolta con me|processLocally|SpeechRecognition/)
+test('il prototipo di ascolto è nella versione di prova, mai in una versione pubblica', async () => {
+  const code = (out: string) => readdirSync(join(out, 'assets')).filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(out, 'assets', f), 'utf8')).join('')
+  expect(code(join(dir, 'anziano'))).toContain('Ascolta con me')
+  process.env.VITE_TRIAL = ''
+  try {
+    const out = join(dir, 'pubblica')
+    await build({ root: 'apps/anziano', configFile: 'apps/anziano/vite.config.ts', mode: 'online', logLevel: 'error', build: { outDir: out, emptyOutDir: true } })
+    expect(code(out)).toContain('Una telefonata')
+    expect(code(out)).not.toMatch(/Ascolta con me|processLocally|SpeechRecognition/)
+  } finally { process.env.VITE_TRIAL = '1' }
 })
