@@ -19,6 +19,7 @@ export function App() {
   const [home, setHome] = useState<HomeState | null>()
   const [failed, setFailed] = useState(false)
   const [view, setView] = useState<View>('home')
+  const [listening, setListening] = useState(false)
 
   const reload = useCallback(async () => {
     try {
@@ -40,7 +41,7 @@ export function App() {
   const [otherCamera, setOtherCamera] = useState(false)
   const inCall = callView.phase !== 'idle' && !otherCamera
   const callBoard = useCallBoard(isElder && !inCall)
-  useWakeLock(isElder && (inCall || !!reminders.board?.consent || !!callBoard.board?.consent))
+  useWakeLock(listening || isElder && (inCall || !!reminders.board?.consent || !!callBoard.board?.consent))
   useEffect(() => { if (isElder) return calls.watch() }, [isElder])
   const cameras = home?.cameras
   useEffect(() => { calls.camera = () => callCamera(cameras ?? []) }, [cameras])
@@ -48,7 +49,7 @@ export function App() {
   const goHome = useCallback(() => { setView('home'); void reload() }, [reload])
   // Una schermata dimenticata aperta non deve nascondere i promemoria.
   // La porta ha un conto proprio, perché può attendere la risposta di un familiare.
-  useIdle(view !== 'home' && view !== 'door', goHome)
+  useIdle(view !== 'home' && view !== 'door' && !listening, goHome)
   const [answering, setAnswering] = useState<DueReminder>()
   const current = answering ?? reminders.due[0]
   const inbox = usePendingMessage(isElder)
@@ -61,7 +62,7 @@ export function App() {
 
   // Senza rete la porta resta raggiungibile solo come consiglio prudente.
   // Le domande sulle telefonate funzionano anche senza rete.
-  if (view === 'scam' && failed && !home) return <Scam reload={reload} back={goHome} />
+  if (view === 'scam' && failed && !home) return <Scam reload={reload} back={goHome} listening={setListening} />
   if (failed && !home) return <Offline retry={reload} scam={() => setView('scam')} />
   if (home === undefined) return <Page title="Un momento…" />
   if (home === null || home.me.role !== 'elder') return <Join done={reload} wrongRole={!!home} />
@@ -75,7 +76,7 @@ export function App() {
   function screen(home: HomeState) {
     const back = goHome
     if (view === 'door') return <Door home={home} go={setView} back={back} camera={setOtherCamera} />
-    if (view === 'scam') return <Scam home={home} reload={reload} back={back} />
+    if (view === 'scam') return <Scam home={home} reload={reload} back={back} inCall={inCall} listening={setListening} />
     if (view === 'interior') return <Interior home={home} go={setView} back={back} />
     if (view === 'sos') return <Demo title="SOS" text="Per chiedere aiuto adesso, chiami il 112 dal telefono." back={back} />
     if (view === 'call') return <CallFamily state={callBoard} back={back} />

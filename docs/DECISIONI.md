@@ -80,6 +80,17 @@ Prese durante lo sviluppo, da rivedere:
 - Al massimo 300 caratteri, 5 messaggi non letti e 30 al giorno per persona. Conservati 30 giorni (o 7).
 - Il testo è protetto dai permessi del database, ma non cifrato dall'app come le foto.
 
+## Prototipo "Ascolta con me"
+Confermato: solo in locale, con telefonate recitate in vivavoce. Misure e limiti in `studi/ascolto/README.md`.
+
+Prese durante lo sviluppo, da rivedere:
+- **Mai audio fuori dal dispositivo.** Se il browser non garantisce il riconoscimento locale dell'italiano, l'app non ascolta.
+- **Nessuna registrazione, testo o avviso alla famiglia.** Le ultime parole restano in memoria finché il microfono è acceso.
+- **Si accende solo a mano** e si spegne da solo: a un allarme, a una chiamata, se l'app va in secondo piano, dopo 30 minuti.
+- **Il silenzio non rassicura:** lo schermo lo ripete mentre ascolta.
+- **Fuori dalla versione online:** il codice viene escluso dalla compilazione, e un test lo controlla.
+- I promemoria e i messaggi aspettano la fine dell'ascolto.
+
 ## Versione di prova online
 Confermate: Supabase Free in Irlanda (UE; il piano indicava Francoforte), Cloudflare per le pagine, 2-3 persone invitate, solo dati di prova.
 
@@ -89,6 +100,8 @@ Confermate: Supabase Free in Irlanda (UE; il piano indicava Francoforte), Cloudf
 - Il piano Free si ferma dopo una settimana senza uso e non ha backup.
 
 ## Aperte
+- Ascolto delle telefonate: prova su un tablet vero con persone che recitano, poi parere legale (art. 617 c.p. e dati di chi chiama) prima di qualunque uso reale.
+- Moduli facoltativi: assenza di movimento con un sensore radar o con la camera interna; camera al cancello. Serve decidere l'hub in casa. I segni vitali richiedono prima un parere sui dispositivi medici.
 - Chi entra nell'account di un familiare potrebbe scrivere messaggi ingannevoli: valutare la verifica in due passaggi.
 - Collegamento diretto: ogni partecipante può risalire all'indirizzo di rete dell'altro. Il server di passaggio usa una rete mondiale, non solo UE (DPO).
 - Chi riceve il video può registrarlo con altri mezzi: va detto nell'informativa.

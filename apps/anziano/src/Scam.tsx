@@ -1,18 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, CALL_SIGNS, type CallAlert, type CallReplies, type CallReply, type HomeState, type NumberReason, REPLY_LABEL, call } from '@home-assist/db'
+import { Listen } from './Listen.tsx'
 import { db, sendCallAlert } from './lib.ts'
 import { Big, Page, useSpoken } from './parts.tsx'
 
-type Screen = 'menu' | 'call' | 'message' | 'number' | 'block' | 'sent'
+type Screen = 'menu' | 'call' | 'message' | 'number' | 'block' | 'sent' | 'listen'
+/** Prototipo: con `--mode online` il codice dell'ascolto non entra nella pagina pubblicata. */
+const CAN_LISTEN = import.meta.env.MODE !== 'online'
 
 /** Le domande non usano la rete: le risposte escono dal dispositivo solo con "Avvisa…". */
-export function Scam({ home, reload, back }: { home?: HomeState; reload: () => Promise<void>; back: () => void }) {
+export function Scam({ home, reload, back, inCall = false, listening }: {
+  home?: HomeState; reload: () => Promise<void>; back: () => void; inCall?: boolean; listening: (on: boolean) => void
+}) {
   const [screen, setScreen] = useState<Screen>('menu')
   const menu = useCallback(() => setScreen('menu'), [])
   useEffect(() => { window.scrollTo(0, 0) }, [screen])
   const family = home?.members.filter((m) => m.role === 'family') ?? []
   const trusted = family[0]?.display_name ?? 'una persona di fiducia'
 
+  if (CAN_LISTEN && screen === 'listen') return <Listen trusted={trusted} interrupted={inCall} active={listening}
+    questions={() => setScreen('call')} block={() => setScreen('block')} back={menu} />
   if (screen === 'call') return <Call family={family} trusted={trusted} block={() => setScreen('block')} back={menu} />
   if (screen === 'message') return <Message trusted={trusted} back={menu} />
   if (screen === 'number') return <CheckNumber trusted={trusted} back={menu} />
@@ -21,6 +28,7 @@ export function Scam({ home, reload, back }: { home?: HomeState; reload: () => P
   return (
     <Page title="È una truffa?" back={back}>
       <Big tone="amber" onClick={() => setScreen('call')} hint="Quattro domande brevi">Una telefonata</Big>
+      {CAN_LISTEN && <Big tone="plain" onClick={() => setScreen('listen')} hint="Funzione di prova, in vivavoce">Ascolta con me</Big>}
       <Big tone="amber" onClick={() => setScreen('message')} hint="SMS, WhatsApp o email">Un messaggio</Big>
       <Big tone="plain" onClick={() => setScreen('block')}>Come bloccare un numero</Big>
       {home && <>

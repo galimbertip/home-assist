@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { type Server, createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -91,4 +91,11 @@ test('versione online: avviso, registrazione nascosta e regole del browser rispe
   await expect.poll(() => family.getByLabel('Video di Giuseppe').evaluate((v: HTMLVideoElement) => v.videoWidth), { timeout: 10_000 }).toBeGreaterThan(0)
   await button(page, 'Chiudi la chiamata').click()
   expect(bad).toEqual([[], []])
+})
+
+test('il prototipo di ascolto non entra nella versione pubblicata', () => {
+  const files = readdirSync(join(dir, 'anziano', 'assets')).filter((f) => f.endsWith('.js'))
+  const code = files.map((f) => readFileSync(join(dir, 'anziano', 'assets', f), 'utf8')).join('')
+  expect(code).toContain('Una telefonata')
+  expect(code).not.toMatch(/Ascolta con me|processLocally|SpeechRecognition/)
 })
